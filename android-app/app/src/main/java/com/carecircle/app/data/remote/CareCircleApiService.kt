@@ -1,0 +1,69 @@
+package com.carecircle.app.data.remote
+
+import com.carecircle.app.data.remote.dto.*
+import retrofit2.Response
+import retrofit2.http.*
+
+interface CareCircleApiService {
+
+    // 1. Auth & Profiles
+    @POST("api/auth/login")
+    suspend fun login(@Body body: Map<String, String>): Response<ApiResponse<AuthResponseData>>
+
+    @POST("api/auth/register")
+    suspend fun register(@Body body: Map<String, Any>): Response<ApiResponse<AuthResponseData>>
+
+    @GET("api/auth/profile")
+    suspend fun getProfile(): Response<ApiResponse<UserDto>>
+
+    // 2. Family Circles
+    @POST("api/families")
+    suspend fun createFamily(@Body body: Map<String, String>): Response<ApiResponse<Map<String, String>>>
+
+    @POST("api/families/join")
+    suspend fun joinFamily(@Body body: Map<String, String>): Response<ApiResponse<Map<String, Any>>>
+
+    @GET("api/families/{id}/dashboard")
+    suspend fun getFamilyDashboard(
+        @Path("id") familyId: String,
+        @Query("elderlyId") elderlyId: String? = null
+    ): Response<ApiResponse<DashboardOverviewDto>>
+
+    // 3. Medicines
+    @GET("api/medicines")
+    suspend fun getMedicines(
+        @Query("family_id") familyId: String,
+        @Query("elderly_id") elderlyId: String? = null
+    ): Response<ApiResponse<List<MedicineDto>>>
+
+    @POST("api/medicines/confirm-taken")
+    suspend fun confirmMedicineTaken(@Body body: Map<String, String>): Response<ApiResponse<Map<String, Any>>>
+
+    @POST("api/medicines/snooze")
+    suspend fun snoozeMedicine(@Body body: Map<String, Any>): Response<ApiResponse<Map<String, Any>>>
+
+    @POST("api/medicines/skip")
+    suspend fun skipMedicine(@Body body: Map<String, String>): Response<ApiResponse<Map<String, Any>>>
+
+    // 4. Emergency SOS
+    @POST("api/emergency/sos")
+    suspend fun triggerSOS(@Body body: Map<String, Any>): Response<ApiResponse<Map<String, Any>>>
+
+    // 5. Daily Check-in & Tasks
+    @POST("api/daily-care/checkin")
+    suspend fun submitCheckin(@Body body: Map<String, String>): Response<ApiResponse<Map<String, Any>>>
+
+    // 6. Health Metrics
+    @POST("api/health-records")
+    suspend fun recordHealthMetric(@Body body: Map<String, Any>): Response<ApiResponse<Map<String, Any>>>
+
+    @GET("api/health-records")
+    suspend fun getHealthRecords(
+        @Query("elderly_id") elderlyId: String,
+        @Query("metric_type") metricType: String? = null
+    ): Response<ApiResponse<Map<String, Any>>>
+
+    // 7. Device Token Registration
+    @POST("api/devices/register")
+    suspend fun registerDevice(@Body body: Map<String, String>): Response<ApiResponse<Map<String, String>>>
+}

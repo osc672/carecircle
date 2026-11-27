@@ -1,0 +1,43 @@
+<resources>
+    <string name="app_name">CareCircle</string>
+    <string name="tagline">Care Today. Together Always.</string>
+
+    <!-- Authentication -->
+    <string name="login_title">Welcome Back to CareCircle</string>
+    <string name="login_subtitle">Family care connected across distances</string>
+    <string name="email_or_phone">Email or Phone Number</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign In</string>
+    <string name="register">Create New Account</string>
+    <string name="select_role">Select Your Role</string>
+    <string name="senior_citizen">Senior Citizen (Elderly)</string>
+    <string name="family_member">Family Member</string>
+    <string name="caregiver">Professional Caregiver</string>
+
+    <!-- Senior Mode -->
+    <string name="senior_mode_title">CareCircle Senior</string>
+    <string name="take_medicine">Take Medicine</string>
+    <string name="medicine_confirmed">Medicine Taken! Thank You</string>
+    <string name="daily_checkin">How are you feeling today?</string>
+    <string name="feeling_good">I am feeling good 😊</string>
+    <string name="feeling_unwell">I feel unwell 🤒</string>
+    <string name="need_help">I need help 🚨</string>
+    <string name="call_family">Call Family</string>
+    <string name="emergency_sos">EMERGENCY SOS</string>
+
+    <!-- Medicine Reminders -->
+    <string name="medicines_title">Medicine Schedule</string>
+    <string name="btn_taken">Taken</string>
+    <string name="btn_snooze">Snooze 15m</string>
+    <string name="btn_skip">Skip</string>
+    <string name="stock_remaining">tablets remaining</string>
+    <string name="low_stock_warning">Low stock! Please refill soon</string>
+
+    <!-- Health -->
+    <string name="health_dashboard">Health Vitals</string>
+    <string name="blood_pressure">Blood Pressure</string>
+    <string name="blood_glucose">Blood Sugar</string>
+    <string name="heart_rate">Heart Rate</string>
+    <string name="spo2">Oxygen (SpO2)</string>
+    <string name="health_disclaimer">Informational only. Always consult your doctor.</string>
+</resources>

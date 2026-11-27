@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- CareCircle Official Design System -->
+    <color name="purple_primary">#7134B5</color>
+    <color name="purple_primary_dark">#532189</color>
+    <color name="lavender_secondary">#EDE4F8</color>
+    <color name="lavender_light">#F8F5FD</color>
+    <color name="white">#FFFFFF</color>
+    <color name="charcoal_text">#1C1B1F</color>
+    <color name="slate_muted">#64748B</color>
+    
+    <!-- Status & Alerts -->
+    <color name="emergency_red">#DC2626</color>
+    <color name="emergency_red_light">#FEE2E2</color>
+    <color name="success_green">#16A34A</color>
+    <color name="success_green_light">#DCFCE7</color>
+    <color name="warning_orange">#D97706</color>
+    <color name="warning_orange_light">#FEF3C7</color>
+</resources>

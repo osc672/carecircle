@@ -1,0 +1,43 @@
+<resources>
+    <string name="app_name">కేర్ సర్కిల్</string>
+    <string name="tagline">ఈరోజే సంరక్షణ. ఎల్లప్పుడూ కలసికట్టుగా.</string>
+
+    <!-- Authentication -->
+    <string name="login_title">కేర్ సర్కిల్‌కు స్వాగతం</string>
+    <string name="login_subtitle">దూరమైనా ప్రేమతో కూడిన కుటుంబ రక్షణ</string>
+    <string name="email_or_phone">ఈమెయిల్ లేదా మొబైల్ నంబర్</string>
+    <string name="password">పాస్‌వర్డ్</string>
+    <string name="sign_in">లాగిన్ అవ్వండి</string>
+    <string name="register">కొత్త ఖాతా సృష్టించండి</string>
+    <string name="select_role">మీ పాత్రను ఎంచుకోండి</string>
+    <string name="senior_citizen">సీనియర్ సిటిజన్ (పెద్దవారు)</string>
+    <string name="family_member">కుటుంబ సభ్యుడు</string>
+    <string name="caregiver">సంరక్షకుడు / నర్స్</string>
+
+    <!-- Senior Mode -->
+    <string name="senior_mode_title">కేర్ సర్కిల్ సీనియర్</string>
+    <string name="take_medicine">మందులు వేసుకోండి</string>
+    <string name="medicine_confirmed">మందులు వేసుకున్నాను! ధన్యవాదాలు</string>
+    <string name="daily_checkin">ఈరోజు మీ ఆరోగ్యం ఎలా ఉంది?</string>
+    <string name="feeling_good">బాగున్నాను 😊</string>
+    <string name="feeling_unwell">బాగాలేదు 🤒</string>
+    <string name="need_help">నాకు సహాయం కావాలి 🚨</string>
+    <string name="call_family">కుటుంబానికి కాల్ చేయండి</string>
+    <string name="emergency_sos">అత్యవసర సహాయం (SOS)</string>
+
+    <!-- Medicine Reminders -->
+    <string name="medicines_title">మందుల సమయ పట్టిక</string>
+    <string name="btn_taken">వేసుకున్నాను</string>
+    <string name="btn_snooze">15 నిమిషాల తర్వాత</string>
+    <string name="btn_skip">వదిలివేయండి</string>
+    <string name="stock_remaining">మాత్రలు మిగిలి ఉన్నాయి</string>
+    <string name="low_stock_warning">మందులు త్వరలో అయిపోతాయి! వెంటనే తెప్పించండి</string>
+
+    <!-- Health -->
+    <string name="health_dashboard">ఆరోగ్య సూచికలు</string>
+    <string name="blood_pressure">రక్తపోటు (బీపీ)</string>
+    <string name="blood_glucose">షుగర్ లెవెల్స్</string>
+    <string name="heart_rate">గుండె కొట్టుకునే వేగం</string>
+    <string name="spo2">ఆక్సిజన్ (SpO2)</string>
+    <string name="health_disclaimer">ఇది సమాచారం కొరకు మాత్రమే. డాక్టరు సలహా పాటించండి.</string>
+</resources>

@@ -1,0 +1,346 @@
+package com.carecircle.app.ui.screens.dashboard
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.carecircle.app.ui.theme.*
+import com.carecircle.app.viewmodel.CareCircleViewModel
+
+@Composable
+fun FamilyDashboardScreen(
+    viewModel: CareCircleViewModel,
+    onNavigateToMedicines: () -> Unit,
+    onNavigateToEmergency: () -> Unit,
+    onNavigateToHealth: () -> Unit,
+    onNavigateToSeniorMode: () -> Unit
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    Scaffold(
+        topBar = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(RoyalPurple)
+                    .padding(horizontal = 20.dp, vertical = 16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .background(LavenderContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "RS",
+                                fontWeight = FontWeight.Bold,
+                                color = RoyalPurple
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = "Sharma Parivar",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "Rahul Sharma (Grandson)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = LavenderContainer
+                            )
+                        }
+                    }
+
+                    // Switch to Senior Mode
+                    IconButton(onClick = onNavigateToSeniorMode) {
+                        Icon(
+                            imageVector = Icons.Default.AccessibilityNew,
+                            contentDescription = "Senior Mode",
+                            tint = Color.White
+                        )
+                    }
+                }
+            }
+        }
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .background(LavenderBackground)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Elderly Profile Selector Card
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    shape = RoundedCornerShape(16.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clip(CircleShape)
+                                    .background(LavenderContainer),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "👵",
+                                    fontSize = 24.sp
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text(
+                                    text = "Lakshmi Devi Sharma",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 16.sp,
+                                    color = CharcoalText
+                                )
+                                Text(
+                                    text = "Grandmother • Blood Group B+",
+                                    fontSize = 12.sp,
+                                    color = SlateMuted
+                                )
+                            }
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = SuccessGreenContainer
+                        ) {
+                            Text(
+                                text = "Checked-in 😊",
+                                color = SuccessGreen,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Quick Action Grid (Medicines, Emergency, Health, Marketplace)
+            item {
+                Text(
+                    text = "Care Modules",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = CharcoalText
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    QuickModuleCard(
+                        title = "Medicines",
+                        subtitle = "3 Doses Today",
+                        icon = Icons.Default.Medication,
+                        color = RoyalPurple,
+                        modifier = Modifier.weight(1f),
+                        onClick = onNavigateToMedicines
+                    )
+                    QuickModuleCard(
+                        title = "Health Vitals",
+                        subtitle = "BP: 128/82",
+                        icon = Icons.Default.Favorite,
+                        color = Color(0xFF2563EB),
+                        modifier = Modifier.weight(1f),
+                        onClick = onNavigateToHealth
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    QuickModuleCard(
+                        title = "Emergency SOS",
+                        subtitle = "1-Tap Help",
+                        icon = Icons.Default.Warning,
+                        color = EmergencyRed,
+                        modifier = Modifier.weight(1f),
+                        onClick = onNavigateToEmergency
+                    )
+                    QuickModuleCard(
+                        title = "Marketplace",
+                        subtitle = "Nurses & Labs",
+                        icon = Icons.Default.LocalHospital,
+                        color = Color(0xFF059669),
+                        modifier = Modifier.weight(1f),
+                        onClick = onNavigateToMedicines
+                    )
+                }
+            }
+
+            // Today's Scheduled Medicines List
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Today's Medicine Schedule",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = CharcoalText
+                    )
+                    Text(
+                        text = "View All",
+                        color = RoyalPurple,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clickable { onNavigateToMedicines() }
+                    )
+                }
+            }
+
+            items(uiState.todayMedicines) { med ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    shape = RoundedCornerShape(14.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(
+                                text = med.name,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp,
+                                color = CharcoalText
+                            )
+                            Text(
+                                text = "${med.dosage} • ${med.scheduledFor ?: "Scheduled"}",
+                                fontSize = 13.sp,
+                                color = SlateMuted
+                            )
+                        }
+
+                        if (med.status == "taken") {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = SuccessGreenContainer
+                            ) {
+                                Text(
+                                    text = "Taken ✅",
+                                    color = SuccessGreen,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        } else {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = WarningOrangeContainer
+                            ) {
+                                Text(
+                                    text = "Pending ⏳",
+                                    color = WarningOrange,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun QuickModuleCard(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    color: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = modifier.clickable { onClick() },
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(color.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = title,
+                    tint = color,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = title,
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp,
+                color = CharcoalText
+            )
+            Text(
+                text = subtitle,
+                fontSize = 12.sp,
+                color = SlateMuted
+            )
+        }
+    }
+}
