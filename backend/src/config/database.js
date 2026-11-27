@@ -4,7 +4,12 @@ dotenv.config();
 
 // Determine configuration from DATABASE_URL, MYSQL_URL or individual env vars
 let poolConfig;
-const dbUrl = process.env.DATABASE_URL || process.env.MYSQL_URL;
+let dbUrl = process.env.DATABASE_URL || process.env.MYSQL_URL;
+
+// Ignore placeholder/dummy URL if suggested by .env.example
+if (dbUrl && (dbUrl.includes('containers-us-west-1.railway.app') || dbUrl.includes(':password@'))) {
+  dbUrl = process.env.MYSQL_URL || null;
+}
 
 if (dbUrl) {
   poolConfig = {
@@ -32,8 +37,9 @@ if (dbUrl) {
   };
 }
 
-// Enable SSL if required (e.g. Railway remote connections)
-if (process.env.DB_SSL === 'true' || (dbUrl && (dbUrl.includes('railway') || dbUrl.includes('rlwy.net')))) {
+// Enable SSL only for public remote proxy connections, not internal railway networks
+const isInternal = dbUrl && (dbUrl.includes('railway.internal') || dbUrl.includes('localhost') || dbUrl.includes('127.0.0.1'));
+if (process.env.DB_SSL === 'true' || (dbUrl && dbUrl.includes('rlwy.net') && !isInternal)) {
   poolConfig.ssl = { rejectUnauthorized: false };
 }
 

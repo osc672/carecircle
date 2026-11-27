@@ -12,13 +12,23 @@ async function runMigrations() {
   let connection;
   try {
     let connectionConfig;
-    const dbUrl = process.env.DATABASE_URL || process.env.MYSQL_URL;
+    let dbUrl = process.env.DATABASE_URL || process.env.MYSQL_URL;
+
+    // Ignore placeholder/dummy URL if suggested by .env.example
+    if (dbUrl && (dbUrl.includes('containers-us-west-1.railway.app') || dbUrl.includes(':password@'))) {
+      dbUrl = process.env.MYSQL_URL || null;
+    }
+
     if (dbUrl) {
       connectionConfig = {
         uri: dbUrl,
         multipleStatements: true,
-        ssl: { rejectUnauthorized: false }
+        connectTimeout: 15000
       };
+      const isInternal = dbUrl.includes('railway.internal') || dbUrl.includes('localhost') || dbUrl.includes('127.0.0.1');
+      if (process.env.DB_SSL === 'true' || (dbUrl.includes('rlwy.net') && !isInternal)) {
+        connectionConfig.ssl = { rejectUnauthorized: false };
+      }
     } else {
       connectionConfig = {
         host: process.env.MYSQLHOST || process.env.DB_HOST || '127.0.0.1',
