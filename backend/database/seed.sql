@@ -5,8 +5,7 @@
 -- Hash: $2b$10$yPkWQk7qZ2K1vO4zV1i0feBwQ0aZlmx1m6pUf9g3qZ1fK9G3wG3/m
 -- ============================================================================
 
-USE carecircle;
-
+-- Multi-role Seed Data
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- ----------------------------------------------------------------------------

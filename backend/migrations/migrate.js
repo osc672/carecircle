@@ -12,18 +12,20 @@ async function runMigrations() {
   let connection;
   try {
     let connectionConfig;
-    if (process.env.DATABASE_URL || process.env.MYSQL_URL) {
+    const dbUrl = process.env.DATABASE_URL || process.env.MYSQL_URL;
+    if (dbUrl) {
       connectionConfig = {
-        uri: process.env.DATABASE_URL || process.env.MYSQL_URL,
+        uri: dbUrl,
         multipleStatements: true,
         ssl: { rejectUnauthorized: false }
       };
     } else {
       connectionConfig = {
-        host: process.env.DB_HOST || '127.0.0.1',
-        port: parseInt(process.env.DB_PORT || '3307', 10),
-        user: process.env.DB_USER || 'root',
-        password: process.env.DB_PASSWORD || '',
+        host: process.env.MYSQLHOST || process.env.DB_HOST || '127.0.0.1',
+        port: parseInt(process.env.MYSQLPORT || process.env.DB_PORT || '3307', 10),
+        user: process.env.MYSQLUSER || process.env.DB_USER || 'root',
+        password: process.env.MYSQLPASSWORD || process.env.DB_PASSWORD || '',
+        database: process.env.MYSQLDATABASE || process.env.DB_NAME || 'carecircle',
         multipleStatements: true
       };
     }
@@ -67,6 +69,7 @@ async function runMigrations() {
     }
   } catch (error) {
     console.error('❌ [Migration Failed]:', error.message);
+    throw error;
   } finally {
     if (connection) await connection.end();
   }

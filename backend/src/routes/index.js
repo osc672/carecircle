@@ -43,19 +43,23 @@ router.get('/health', (req, res) => {
 // Self-healing database migration endpoint for cloud deployment
 router.get('/setup-database', async (req, res) => {
   try {
-    process.argv.push('--seed');
+    if (!process.argv.includes('--seed')) {
+      process.argv.push('--seed');
+    }
     await runMigrations();
     const tables = await query('SHOW TABLES');
     return res.status(200).json({
       success: true,
       message: 'Cloud Database successfully migrated and seeded with CareCircle schema and initial accounts!',
       tablesCount: tables.length,
+      tables: tables.map(t => Object.values(t)[0]),
       timestamp: new Date().toISOString()
     });
   } catch (err) {
+    console.error('Setup Database Endpoint Error:', err);
     return res.status(500).json({
       success: false,
-      error: err.message
+      error: err.message || err.toString()
     });
   }
 });

@@ -2,12 +2,13 @@ const mysql = require('mysql2/promise');
 const dotenv = require('dotenv');
 dotenv.config();
 
-// Determine configuration from DATABASE_URL or individual env vars
+// Determine configuration from DATABASE_URL, MYSQL_URL or individual env vars
 let poolConfig;
+const dbUrl = process.env.DATABASE_URL || process.env.MYSQL_URL;
 
-if (process.env.DATABASE_URL) {
+if (dbUrl) {
   poolConfig = {
-    uri: process.env.DATABASE_URL,
+    uri: dbUrl,
     waitForConnections: true,
     connectionLimit: parseInt(process.env.DB_POOL_LIMIT || '20', 10),
     queueLimit: 0,
@@ -17,11 +18,11 @@ if (process.env.DATABASE_URL) {
   };
 } else {
   poolConfig = {
-    host: process.env.DB_HOST || 'localhost',
-    port: parseInt(process.env.DB_PORT || '3306', 10),
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'carecircle',
+    host: process.env.MYSQLHOST || process.env.DB_HOST || 'localhost',
+    port: parseInt(process.env.MYSQLPORT || process.env.DB_PORT || '3306', 10),
+    user: process.env.MYSQLUSER || process.env.DB_USER || 'root',
+    password: process.env.MYSQLPASSWORD || process.env.DB_PASSWORD || '',
+    database: process.env.MYSQLDATABASE || process.env.DB_NAME || 'carecircle',
     waitForConnections: true,
     connectionLimit: parseInt(process.env.DB_POOL_LIMIT || '20', 10),
     queueLimit: 0,
@@ -32,7 +33,7 @@ if (process.env.DATABASE_URL) {
 }
 
 // Enable SSL if required (e.g. Railway remote connections)
-if (process.env.DB_SSL === 'true' || (process.env.DATABASE_URL && process.env.DATABASE_URL.includes('railway'))) {
+if (process.env.DB_SSL === 'true' || (dbUrl && (dbUrl.includes('railway') || dbUrl.includes('rlwy.net')))) {
   poolConfig.ssl = { rejectUnauthorized: false };
 }
 

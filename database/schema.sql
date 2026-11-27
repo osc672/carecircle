@@ -3,9 +3,7 @@
 -- Relational MySQL Schema (Fully Normalized, Production-Grade, UTC Timezone)
 -- ============================================================================
 
-CREATE DATABASE IF NOT EXISTS carecircle CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE carecircle;
-
+-- Database creation (runs in connected database)
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- ----------------------------------------------------------------------------
