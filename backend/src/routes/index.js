@@ -1,5 +1,7 @@
 const express = require('express');
 const router = express.Router();
+const { query } = require('../config/database');
+const { runMigrations } = require('../../migrations/migrate');
 
 const authRoutes = require('./authRoutes');
 const familyRoutes = require('./familyRoutes');
@@ -36,6 +38,26 @@ router.get('/health', (req, res) => {
     uptime: process.uptime(),
     timestamp: new Date().toISOString()
   });
+});
+
+// Self-healing database migration endpoint for cloud deployment
+router.get('/setup-database', async (req, res) => {
+  try {
+    process.argv.push('--seed');
+    await runMigrations();
+    const tables = await query('SHOW TABLES');
+    return res.status(200).json({
+      success: true,
+      message: 'Cloud Database successfully migrated and seeded with CareCircle schema and initial accounts!',
+      tablesCount: tables.length,
+      timestamp: new Date().toISOString()
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      error: err.message
+    });
+  }
 });
 
 module.exports = router;

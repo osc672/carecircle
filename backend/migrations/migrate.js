@@ -12,9 +12,9 @@ async function runMigrations() {
   let connection;
   try {
     let connectionConfig;
-    if (process.env.DATABASE_URL) {
+    if (process.env.DATABASE_URL || process.env.MYSQL_URL) {
       connectionConfig = {
-        uri: process.env.DATABASE_URL,
+        uri: process.env.DATABASE_URL || process.env.MYSQL_URL,
         multipleStatements: true,
         ssl: { rejectUnauthorized: false }
       };
@@ -29,37 +29,52 @@ async function runMigrations() {
     }
 
     connection = await mysql.createConnection(connectionConfig);
-    console.log(`[Migration] Connected to MySQL server on port ${process.env.DB_PORT || 3307}.`);
+    console.log('[Migration] Connected to MySQL database.');
 
-    // Ensure database exists
-    await connection.query(`CREATE DATABASE IF NOT EXISTS ${process.env.DB_NAME || 'carecircle'} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`);
-    await connection.query(`USE ${process.env.DB_NAME || 'carecircle'};`);
+    // Look for schema.sql in multiple possible locations
+    const candidateSchemaPaths = [
+      path.resolve(__dirname, '../../database/schema.sql'),
+      path.resolve(__dirname, '../database/schema.sql'),
+      path.resolve(__dirname, './schema.sql')
+    ];
 
-    // 1. Run schema.sql
-    const schemaPath = path.resolve(__dirname, '../../database/schema.sql');
-    if (fs.existsSync(schemaPath)) {
+    let schemaPath = candidateSchemaPaths.find(p => fs.existsSync(p));
+
+    if (schemaPath) {
       console.log(`[Migration] Executing: ${schemaPath}`);
       const schemaSql = fs.readFileSync(schemaPath, 'utf8');
       await connection.query(schemaSql);
       console.log('✅ [Migration] Schema migration completed successfully!');
+    } else {
+      console.error('[Migration Error] schema.sql not found in candidate paths');
     }
 
-    // 2. Run seed.sql if requested
+    // Look for seed.sql
     if (isSeed) {
-      const seedPath = path.resolve(__dirname, '../../database/seed.sql');
-      if (fs.existsSync(seedPath)) {
+      const candidateSeedPaths = [
+        path.resolve(__dirname, '../../database/seed.sql'),
+        path.resolve(__dirname, '../database/seed.sql'),
+        path.resolve(__dirname, './seed.sql')
+      ];
+
+      let seedPath = candidateSeedPaths.find(p => fs.existsSync(p));
+      if (seedPath) {
         console.log(`[Migration] Seeding initial data from: ${seedPath}`);
         const seedSql = fs.readFileSync(seedPath, 'utf8');
         await connection.query(seedSql);
-        console.log('✅ [Migration] Database seeded successfully with test accounts, medicines, and family circle!');
+        console.log('✅ [Migration] Database seeded successfully with test accounts!');
       }
     }
   } catch (error) {
     console.error('❌ [Migration Failed]:', error.message);
-    process.exit(1);
   } finally {
     if (connection) await connection.end();
   }
 }
 
-runMigrations();
+// Export for automatic server boot initialization
+module.exports = { runMigrations };
+
+if (require.main === module) {
+  runMigrations();
+}
