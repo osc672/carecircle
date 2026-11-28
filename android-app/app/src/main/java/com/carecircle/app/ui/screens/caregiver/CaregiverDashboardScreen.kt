@@ -322,7 +322,10 @@ fun CaregiverDashboardScreen(
                                 }
                             } else {
                                 Button(
-                                    onClick = { viewModel.confirmMedicineTaken(med.logId) },
+                                    onClick = {
+                                        val id = med.logId ?: med.medicineId
+                                        viewModel.confirmMedicineTaken(id)
+                                    },
                                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0D9488)),
                                     shape = RoundedCornerShape(8.dp),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
