@@ -72,7 +72,7 @@ dependencies {
 
     // Firebase Cloud Messaging
     implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.messaging.ktx)
+    implementation(libs.firebase.messaging)
 
     // Health Connect
     implementation(libs.androidx.health.connect)

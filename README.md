@@ -88,14 +88,15 @@ npm run dev
 
 ---
 
-## 👥 Test Accounts (Password for all: `Password@123`)
+## 👥 User Roles & Access
 
-| Role | Name | Email | Phone Number | Preferred Language |
-| :--- | :--- | :--- | :--- | :--- |
-| **Senior Citizen** | Lakshmi Devi Sharma | `lakshmi.sharma@example.com` | `+919800000002` | Telugu (`te`) |
-| **Grandson** | Rahul Sharma | `rahul.sharma@example.com` | `+919800000003` | English (`en`) |
-| **Caregiver Nurse** | Anitha Reddy | `anitha.reddy@example.com` | `+919800000004` | Telugu (`te`) |
-| **System Admin** | CareCircle Admin | `admin@carecircle.app` | `+919800000001` | English (`en`) |
+CareCircle supports 4 role-based user experiences:
+- **👵 Senior Citizen:** Accessibility-first UI, large touch targets, 1-tap medicine confirmations, and emergency SOS.
+- **👨‍👩‍👦 Family Member:** Remote vitals monitoring, medicine adherence tracking, and real-time alerts.
+- **🩺 Verified Caregiver:** Daily care logs, vitals recording, and patient visit scheduling.
+- **🛡️ System Admin:** Healthcare provider credential verification and system governance.
+
+> 🔒 **Security Notice:** In production, users create their personal accounts via the in-app **Register** screen. Never store real passwords or production credentials in public documentation or source repositories.
 
 ---
 

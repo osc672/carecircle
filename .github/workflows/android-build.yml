@@ -68,12 +68,9 @@ jobs:
             2. If Android displays *"For your security, your phone is not allowed to install unknown apps"*, tap **Settings** and toggle **"Allow from this source"**.
             3. Tap **Install** and then **Open**.
 
-            #### 🧪 Pre-configured Test Accounts:
-            - **Elderly / Senior:** `lakshmi.sharma@example.com` | `Password@123`
-            - **Family Member (Son/Grandson):** `rahul.sharma@example.com` | `Password@123`
-            - **Verified Caregiver:** `anitha.reddy@example.com` | `Password@123`
-            - **Doctor:** `ramesh.naidu@example.com` | `Password@123`
-            - **System Admin:** `admin@carecircle.app` | `Password@123`
+            #### 🧪 Getting Started:
+            - Open the app and create your own account using the **"Create New Account"** screen.
+            - Or log in with your family credentials configured in your backend.
 
             #### ☁️ Cloud Backend:
             Connected live to Railway Production API (`https://carecircle-production-01b7f6ab.up.railway.app`).
