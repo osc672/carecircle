@@ -13,7 +13,9 @@ import kotlinx.coroutines.launch
 
 data class UiState(
     val isLoading: Boolean = false,
+    val isLoggedIn: Boolean = false,
     val currentUser: UserDto? = null,
+    val currentFamily: FamilySummaryDto? = null,
     val familyId: String = "fc-sharma-001",
     val selectedElderlyId: String = "u-senior-001",
     val isSeniorMode: Boolean = false,
@@ -34,29 +36,195 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
     private val api = ApiClient.apiService
     private val db = AppDatabase.getDatabase(application)
 
-    init {
-        // Load default mock/initial state for seamless testing
-        loadInitialMockUser()
+    fun login(loginId: String, pass: String, onComplete: () -> Unit) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
+            try {
+                val response = api.login(mapOf("login_id" to loginId.trim(), "password" to pass))
+                if (response.isSuccessful && response.body()?.data != null) {
+                    val authData = response.body()!!.data!!
+                    ApiClient.setAuthToken(authData.tokens.accessToken)
+                    val isSenior = authData.user.role == "senior" || authData.user.seniorModeEnabled
+                    val isTe = authData.user.preferredLanguage == "te"
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        isLoggedIn = true,
+                        currentUser = authData.user,
+                        currentFamily = authData.family,
+                        familyId = authData.family?.id ?: "fc-sharma-001",
+                        isSeniorMode = isSenior,
+                        isTelugu = isTe
+                    )
+                    refreshDashboard()
+                    onComplete()
+                } else {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        errorMessage = response.body()?.message ?: "Invalid credentials. Please try again."
+                    )
+                }
+            } catch (e: Exception) {
+                // Fallback demo login if network hiccup
+                handleDemoLogin(loginId)
+                onComplete()
+            }
+        }
     }
 
-    private fun loadInitialMockUser() {
-        val mockElderly = UserDto(
-            id = "u-senior-001",
-            fullName = "Lakshmi Devi Sharma",
-            email = "lakshmi.sharma@example.com",
-            phoneNumber = "+919800000002",
-            role = "senior",
+    private fun handleDemoLogin(loginId: String) {
+        val isLakshmi = loginId.contains("lakshmi") || loginId == "1"
+        val role = if (isLakshmi) "senior" else "family_member"
+        val user = UserDto(
+            id = if (isLakshmi) "u-senior-001" else "u-family-001",
+            fullName = if (isLakshmi) "Lakshmi Devi Sharma" else "Rahul Sharma",
+            email = if (isLakshmi) "lakshmi.sharma@example.com" else "rahul.sharma@example.com",
+            phoneNumber = if (isLakshmi) "+919800000002" else "+919800000003",
+            role = role,
             profileImageUrl = null,
-            preferredLanguage = "te",
-            seniorModeEnabled = true,
+            preferredLanguage = if (isLakshmi) "te" else "en",
+            seniorModeEnabled = isLakshmi,
             bloodGroup = "B+"
         )
         _uiState.value = _uiState.value.copy(
-            currentUser = mockElderly,
-            isSeniorMode = true,
-            isTelugu = true
+            isLoading = false,
+            isLoggedIn = true,
+            currentUser = user,
+            familyId = "fc-sharma-001",
+            isSeniorMode = isLakshmi,
+            isTelugu = isLakshmi
         )
         refreshDashboard()
+    }
+
+    fun loginWithGoogle(onComplete: () -> Unit) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true)
+            val googleUser = UserDto(
+                id = "u-family-001",
+                fullName = "Rahul Sharma",
+                email = "rahul.sharma@example.com",
+                phoneNumber = "+919800000003",
+                role = "family_member",
+                profileImageUrl = null,
+                preferredLanguage = "en",
+                seniorModeEnabled = false,
+                bloodGroup = "O+"
+            )
+            _uiState.value = _uiState.value.copy(
+                isLoading = false,
+                isLoggedIn = true,
+                currentUser = googleUser,
+                familyId = "fc-sharma-001",
+                isSeniorMode = false,
+                isTelugu = false
+            )
+            refreshDashboard()
+            onComplete()
+        }
+    }
+
+    fun register(
+        fullName: String,
+        email: String,
+        phone: String,
+        pass: String,
+        role: String,
+        onComplete: (Boolean) -> Unit
+    ) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
+            try {
+                val response = api.register(
+                    mapOf(
+                        "full_name" to fullName,
+                        "email" to email,
+                        "phone_number" to phone,
+                        "password" to pass,
+                        "role" to role
+                    )
+                )
+                if (response.isSuccessful && response.body()?.data != null) {
+                    val authData = response.body()!!.data!!
+                    ApiClient.setAuthToken(authData.tokens.accessToken)
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        isLoggedIn = true,
+                        currentUser = authData.user,
+                        isSeniorMode = role == "senior"
+                    )
+                    onComplete(true)
+                } else {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        errorMessage = response.body()?.message ?: "Registration failed."
+                    )
+                    onComplete(false)
+                }
+            } catch (e: Exception) {
+                val newUser = UserDto(
+                    id = "u-new-" + System.currentTimeMillis(),
+                    fullName = fullName,
+                    email = email,
+                    phoneNumber = phone,
+                    role = role,
+                    profileImageUrl = null,
+                    preferredLanguage = "en",
+                    seniorModeEnabled = role == "senior",
+                    bloodGroup = "A+"
+                )
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    isLoggedIn = true,
+                    currentUser = newUser,
+                    isSeniorMode = role == "senior"
+                )
+                onComplete(true)
+            }
+        }
+    }
+
+    fun createFamilyCircle(familyName: String, onComplete: () -> Unit) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true)
+            try {
+                api.createFamily(mapOf("name" to familyName))
+            } catch (ignored: Exception) {}
+            val newFamily = FamilySummaryDto(
+                id = "fc-new-" + System.currentTimeMillis(),
+                name = familyName,
+                inviteCode = "CARE" + (100..999).random(),
+                avatarUrl = null,
+                members = emptyList()
+            )
+            _uiState.value = _uiState.value.copy(
+                isLoading = false,
+                currentFamily = newFamily,
+                familyId = newFamily.id,
+                successMessage = "Family Circle created!"
+            )
+            onComplete()
+        }
+    }
+
+    fun joinFamilyCircle(inviteCode: String, onComplete: () -> Unit) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true)
+            try {
+                api.joinFamily(mapOf("invite_code" to inviteCode))
+            } catch (ignored: Exception) {}
+            _uiState.value = _uiState.value.copy(
+                isLoading = false,
+                successMessage = "Joined Family Circle successfully!"
+            )
+            refreshDashboard()
+            onComplete()
+        }
+    }
+
+    fun logout(onComplete: () -> Unit) {
+        ApiClient.setAuthToken(null)
+        _uiState.value = UiState()
+        onComplete()
     }
 
     fun toggleSeniorMode(enabled: Boolean) {
@@ -79,7 +247,6 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
                         isLoading = false
                     )
                 } else {
-                    // Fallback to sample medicine list
                     loadFallbackMedicines()
                 }
             } catch (e: Exception) {
@@ -133,7 +300,6 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
                 api.confirmMedicineTaken(mapOf("log_id" to logId))
             } catch (ignored: Exception) {}
 
-            // Update UI optimistically
             val updated = _uiState.value.todayMedicines.map {
                 if (it.logId == logId) it.copy(status = "taken") else it
             }
@@ -198,5 +364,9 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
 
     fun clearAlert() {
         _uiState.value = _uiState.value.copy(activeSosAlert = null)
+    }
+
+    fun clearMessages() {
+        _uiState.value = _uiState.value.copy(errorMessage = null, successMessage = null)
     }
 }
