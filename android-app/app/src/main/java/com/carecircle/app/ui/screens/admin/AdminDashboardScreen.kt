@@ -26,8 +26,8 @@ import com.carecircle.app.viewmodel.CareCircleViewModel
 @Composable
 fun AdminDashboardScreen(
     viewModel: CareCircleViewModel,
-    onNavigateToFamilyDashboard: () -> Unit,
-    onNavigateToEmergency: () -> Unit
+    onNavigateToFamilyDashboard: () -> Unit = {},
+    onNavigateToEmergency: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 

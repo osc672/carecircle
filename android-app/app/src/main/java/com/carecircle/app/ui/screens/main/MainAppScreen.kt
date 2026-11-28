@@ -214,7 +214,9 @@ fun MainAppScreen(
                 "admin" -> {
                     when (selectedTab) {
                         0 -> AdminDashboardScreen(
-                            viewModel = viewModel
+                            viewModel = viewModel,
+                            onNavigateToFamilyDashboard = { selectedTab = 1 },
+                            onNavigateToEmergency = { selectedTab = 4 }
                         )
                         1 -> FamilyDashboardScreen(
                             viewModel = viewModel,
