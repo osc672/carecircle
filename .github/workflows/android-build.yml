@@ -23,6 +23,14 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK Licenses & Install Platform 35
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
       - name: Setup Gradle 8.11.1
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -32,20 +40,20 @@ jobs:
         working-directory: ./android-app
         run: gradle assembleDebug --no-daemon --stacktrace
 
-      - name: Rename APK for release
+      - name: Prepare APK for Release
         working-directory: ./android-app
         run: |
           mkdir -p ../dist
           cp app/build/outputs/apk/debug/app-debug.apk ../dist/CareCircle-v1.0.0.apk
 
-      - name: Upload APK to Artifacts
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: CareCircle-v1.0.0-APK
           path: dist/CareCircle-v1.0.0.apk
           retention-days: 30
 
-      - name: Create or Update GitHub Release
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
