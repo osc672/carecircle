@@ -30,7 +30,8 @@ fun NavGraph(
             LoginScreen(
                 viewModel = viewModel,
                 onLoginSuccess = {
-                    val hasFamily = viewModel.uiState.value.currentFamily != null
+                    val role = viewModel.uiState.value.currentUser?.role
+                    val hasFamily = viewModel.uiState.value.currentFamily != null || role == "admin" || role == "caregiver"
                     val destination = if (hasFamily) Screen.MainApp.route else Screen.FamilyOnboarding.route
                     navController.navigate(destination) {
                         popUpTo(Screen.Login.route) { inclusive = true }
@@ -47,7 +48,9 @@ fun NavGraph(
             RegisterScreen(
                 viewModel = viewModel,
                 onRegisterSuccess = {
-                    navController.navigate(Screen.FamilyOnboarding.route) {
+                    val role = viewModel.uiState.value.currentUser?.role
+                    val destination = if (role == "admin" || role == "caregiver") Screen.MainApp.route else Screen.FamilyOnboarding.route
+                    navController.navigate(destination) {
                         popUpTo(Screen.Register.route) { inclusive = true }
                     }
                 },

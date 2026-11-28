@@ -1,4 +1,6 @@
 const { query } = require('../src/config/database');
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 const dailyCareController = require('../src/controllers/dailyCareController');
 const appointmentController = require('../src/controllers/appointmentController');
 const familyController = require('../src/controllers/familyController');

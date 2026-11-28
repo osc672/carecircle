@@ -80,7 +80,7 @@ data class MedicineTodayItemDto(
     @SerializedName("dosage") val dosage: String,
     @SerializedName("scheduled_for") val scheduledFor: String?,
     @SerializedName("reminder_time") val reminderTime: String?,
-    @SerializedName("status") val status: String = "pending", // 'pending', 'taken', 'snoozed', 'skipped'
+    @SerializedName("status") val status: String? = "pending", // 'pending', 'taken', 'snoozed', 'skipped'
     @SerializedName("before_after_food") val beforeAfterFood: String?,
     @SerializedName("time_of_day") val timeOfDay: String?
 )

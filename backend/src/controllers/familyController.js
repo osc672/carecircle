@@ -185,7 +185,7 @@ async function getFamilyDashboard(req, res) {
     let todayMedicines = [];
     if (targetElderlyId) {
       todayMedicines = await query(
-        `SELECT ml.id AS log_id, ml.scheduled_for, ml.taken_at, ml.status,
+        `SELECT ml.id AS log_id, ml.scheduled_for, ml.taken_at, COALESCE(ml.status, 'pending') AS status,
                 m.id AS medicine_id, m.name, m.dosage, m.before_after_food, m.color_code,
                 ms.time_of_day, ms.reminder_time
          FROM medicines m
@@ -229,11 +229,15 @@ async function getFamilyDashboard(req, res) {
     const activeAlerts = await query(
       `SELECT ea.*, u.full_name AS elderly_name
        FROM emergency_alerts ea
-       JOIN users u ON u.id = ea.elderly_id
-       WHERE (ea.family_id = ? OR ea.family_id IN (SELECT family_id FROM family_members WHERE user_id = ?))
-         AND ea.status = 'active'
+       LEFT JOIN users u ON u.id = ea.elderly_id
+       WHERE (
+         ea.family_id = ? 
+         OR ea.family_id IN (SELECT family_id FROM family_members WHERE user_id = ?)
+         OR ea.elderly_id = ?
+         OR ea.elderly_id IN (SELECT user_id FROM family_members WHERE family_id = ?)
+       ) AND ea.status = 'active'
        ORDER BY ea.trigger_time DESC`,
-      [familyId, req.user.id]
+      [familyId, req.user.id, targetElderlyId || req.user.id, familyId]
     );
 
     // 6. Recent Vitals

@@ -20,7 +20,11 @@ import {
   Pill,
   Heart,
   ChevronRight,
-  Shield
+  Shield,
+  UserPlus,
+  Edit2,
+  Trash2,
+  Plus
 } from 'lucide-react';
 import { api } from './services/api';
 
@@ -87,6 +91,28 @@ export default function App() {
 
   const handleToggleUser = async (id, currentStatus) => {
     await api.toggleUserStatus(id, !currentStatus);
+    const updatedUsers = await api.getUsers(userRoleFilter, userSearch);
+    setUsers(updatedUsers);
+  };
+
+  const handleCreateUser = async (userData) => {
+    await api.createUser(userData);
+    const updatedUsers = await api.getUsers(userRoleFilter, userSearch);
+    setUsers(updatedUsers);
+  };
+
+  const handleUpdateUser = async (id, userData) => {
+    await api.updateUser(id, userData);
+    const updatedUsers = await api.getUsers(userRoleFilter, userSearch);
+    setUsers(updatedUsers);
+  };
+
+  const handleDeleteUser = async (id) => {
+    if (id === 'u-admin-001') {
+      alert('The root system administrator account cannot be deleted.');
+      return;
+    }
+    await api.deleteUser(id);
     const updatedUsers = await api.getUsers(userRoleFilter, userSearch);
     setUsers(updatedUsers);
   };
@@ -627,6 +653,9 @@ export default function App() {
               search={userSearch}
               setSearch={setUserSearch}
               onToggleStatus={handleToggleUser}
+              onCreateUser={handleCreateUser}
+              onUpdateUser={handleUpdateUser}
+              onDeleteUser={handleDeleteUser}
             />
           )}
           {activeTab === 'caregivers' && (
@@ -749,7 +778,75 @@ function DashboardView({ overview, caregivers, notifLogs }) {
   );
 }
 
-function UsersView({ users, roleFilter, setRoleFilter, search, setSearch, onToggleStatus }) {
+function UsersView({ 
+  users, 
+  roleFilter, 
+  setRoleFilter, 
+  search, 
+  setSearch, 
+  onToggleStatus,
+  onCreateUser,
+  onUpdateUser,
+  onDeleteUser
+}) {
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
+  const [deletingUser, setDeletingUser] = useState(null);
+
+  const [formData, setFormData] = useState({
+    full_name: '',
+    phone_number: '',
+    email: '',
+    password: '',
+    role: 'family_member',
+    blood_group: 'B+',
+    preferred_language: 'en'
+  });
+
+  const resetForm = () => {
+    setFormData({
+      full_name: '',
+      phone_number: '',
+      email: '',
+      password: '',
+      role: 'family_member',
+      blood_group: 'B+',
+      preferred_language: 'en'
+    });
+  };
+
+  const handleAddSubmit = async (e) => {
+    e.preventDefault();
+    if (!formData.full_name || !formData.phone_number || !formData.password) {
+      alert('Full Name, Phone Number, and Password are required!');
+      return;
+    }
+    await onCreateUser(formData);
+    setShowAddModal(false);
+    resetForm();
+  };
+
+  const handleEditSubmit = async (e) => {
+    e.preventDefault();
+    if (!editingUser) return;
+    await onUpdateUser(editingUser.id, {
+      full_name: editingUser.full_name,
+      email: editingUser.email,
+      phone_number: editingUser.phone_number,
+      role: editingUser.role,
+      blood_group: editingUser.blood_group,
+      preferred_language: editingUser.preferred_language,
+      is_active: editingUser.is_active
+    });
+    setEditingUser(null);
+  };
+
+  const confirmDelete = async () => {
+    if (!deletingUser) return;
+    await onDeleteUser(deletingUser.id);
+    setDeletingUser(null);
+  };
+
   return (
     <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
       <div className="p-6 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
@@ -776,6 +873,14 @@ function UsersView({ users, roleFilter, setRoleFilter, search, setSearch, onTogg
             <option value="admin">Administrators</option>
           </select>
         </div>
+
+        <button 
+          onClick={() => { resetForm(); setShowAddModal(true); }}
+          className="inline-flex items-center gap-2 bg-purple-700 hover:bg-purple-800 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors shadow-sm"
+        >
+          <UserPlus size={16} />
+          <span>Add Member</span>
+        </button>
       </div>
 
       <div className="overflow-x-auto">
@@ -808,18 +913,264 @@ function UsersView({ users, roleFilter, setRoleFilter, search, setSearch, onTogg
                   </span>
                 </td>
                 <td className="py-3 px-6 text-right">
-                  <button 
-                    onClick={() => onToggleStatus(u.id, u.is_active)}
-                    className={`text-xs font-semibold px-3 py-1 rounded-md border transition-colors ${u.is_active ? 'border-red-200 text-red-600 hover:bg-red-50' : 'border-emerald-200 text-emerald-600 hover:bg-emerald-50'}`}
-                  >
-                    {u.is_active ? 'Deactivate' : 'Activate'}
-                  </button>
+                  <div className="flex items-center justify-end gap-2">
+                    <button 
+                      onClick={() => setEditingUser({ ...u })}
+                      className="p-1.5 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-md transition-colors"
+                      title="Edit Member"
+                    >
+                      <Edit2 size={15} />
+                    </button>
+                    <button 
+                      onClick={() => onToggleStatus(u.id, u.is_active)}
+                      className={`text-xs font-semibold px-2.5 py-1 rounded-md border transition-colors ${u.is_active ? 'border-amber-200 text-amber-700 hover:bg-amber-50' : 'border-emerald-200 text-emerald-600 hover:bg-emerald-50'}`}
+                    >
+                      {u.is_active ? 'Suspend' : 'Activate'}
+                    </button>
+                    {u.id !== 'u-admin-001' && (
+                      <button 
+                        onClick={() => setDeletingUser(u)}
+                        className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                        title="Delete Member"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      {/* Add Member Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <h3 className="text-base font-bold text-slate-900">Add New System Member</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            <form onSubmit={handleAddSubmit} className="mt-4 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+                <input 
+                  type="text" 
+                  required
+                  placeholder="e.g. Ramesh Sharma" 
+                  value={formData.full_name} 
+                  onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                  className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Phone Number *</label>
+                  <input 
+                    type="text" 
+                    required
+                    placeholder="+919800000008" 
+                    value={formData.phone_number} 
+                    onChange={(e) => setFormData({ ...formData, phone_number: e.target.value })}
+                    className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Password *</label>
+                  <input 
+                    type="password" 
+                    required
+                    placeholder="Min 6 characters" 
+                    value={formData.password} 
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
+                <input 
+                  type="email" 
+                  placeholder="user@example.com" 
+                  value={formData.email} 
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+                />
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Role</label>
+                  <select 
+                    value={formData.role} 
+                    onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                    className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none"
+                  >
+                    <option value="family_member">Family Member</option>
+                    <option value="senior">Senior Citizen</option>
+                    <option value="caregiver">Caregiver / Nurse</option>
+                    <option value="admin">Administrator</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Blood Group</label>
+                  <select 
+                    value={formData.blood_group} 
+                    onChange={(e) => setFormData({ ...formData, blood_group: e.target.value })}
+                    className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none"
+                  >
+                    <option value="B+">B+</option>
+                    <option value="O+">O+</option>
+                    <option value="A+">A+</option>
+                    <option value="AB+">AB+</option>
+                    <option value="O-">O-</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Language</label>
+                  <select 
+                    value={formData.preferred_language} 
+                    onChange={(e) => setFormData({ ...formData, preferred_language: e.target.value })}
+                    className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none"
+                  >
+                    <option value="en">English</option>
+                    <option value="te">తెలుగు</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                <button 
+                  type="button" 
+                  onClick={() => setShowAddModal(false)}
+                  className="text-xs font-semibold px-4 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit" 
+                  className="text-xs font-semibold px-5 py-2 rounded-lg bg-purple-700 hover:bg-purple-800 text-white shadow-sm"
+                >
+                  Create Member
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Member Modal */}
+      {editingUser && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <h3 className="text-base font-bold text-slate-900">Edit Member Details</h3>
+              <button onClick={() => setEditingUser(null)} className="text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            <form onSubmit={handleEditSubmit} className="mt-4 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+                <input 
+                  type="text" 
+                  value={editingUser.full_name} 
+                  onChange={(e) => setEditingUser({ ...editingUser, full_name: e.target.value })}
+                  className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Phone Number</label>
+                  <input 
+                    type="text" 
+                    value={editingUser.phone_number} 
+                    onChange={(e) => setEditingUser({ ...editingUser, phone_number: e.target.value })}
+                    className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Email</label>
+                  <input 
+                    type="email" 
+                    value={editingUser.email} 
+                    onChange={(e) => setEditingUser({ ...editingUser, email: e.target.value })}
+                    className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Role</label>
+                  <select 
+                    value={editingUser.role} 
+                    disabled={editingUser.id === 'u-admin-001'}
+                    onChange={(e) => setEditingUser({ ...editingUser, role: e.target.value })}
+                    className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none"
+                  >
+                    <option value="family_member">Family Member</option>
+                    <option value="senior">Senior Citizen</option>
+                    <option value="caregiver">Caregiver / Nurse</option>
+                    <option value="admin">Administrator</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Language</label>
+                  <select 
+                    value={editingUser.preferred_language || 'en'} 
+                    onChange={(e) => setEditingUser({ ...editingUser, preferred_language: e.target.value })}
+                    className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none"
+                  >
+                    <option value="en">English</option>
+                    <option value="te">తెలుగు</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                <button 
+                  type="button" 
+                  onClick={() => setEditingUser(null)}
+                  className="text-xs font-semibold px-4 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit" 
+                  className="text-xs font-semibold px-5 py-2 rounded-lg bg-purple-700 hover:bg-purple-800 text-white shadow-sm"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deletingUser && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center">
+            <div className="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-3">
+              <Trash2 size={24} />
+            </div>
+            <h3 className="text-base font-bold text-slate-900 mb-1">Delete Member?</h3>
+            <p className="text-xs text-slate-500 mb-5">
+              Are you sure you want to permanently remove <span className="font-semibold text-slate-800">{deletingUser.full_name}</span>? This will detach them from their family circle and care duties.
+            </p>
+            <div className="flex items-center justify-center gap-3">
+              <button 
+                onClick={() => setDeletingUser(null)}
+                className="text-xs font-semibold px-4 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={confirmDelete}
+                className="text-xs font-semibold px-5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white shadow-sm"
+              >
+                Yes, Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

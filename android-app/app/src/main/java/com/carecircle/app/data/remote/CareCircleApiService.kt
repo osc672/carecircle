@@ -104,4 +104,32 @@ interface CareCircleApiService {
     // 7. Device Token Registration
     @POST("api/devices/register")
     suspend fun registerDevice(@Body body: Map<String, String>): Response<ApiResponse<Map<String, String>>>
+
+    // 8. Admin Platform Management
+    @GET("api/admin/overview")
+    suspend fun getAdminOverview(): Response<ApiResponse<Map<String, Any>>>
+
+    @GET("api/admin/users")
+    suspend fun getAdminUsers(
+        @Query("role") role: String? = null,
+        @Query("search") search: String? = null
+    ): Response<ApiResponse<List<UserDto>>>
+
+    @POST("api/admin/users")
+    suspend fun adminCreateUser(@Body body: Map<String, Any>): Response<ApiResponse<UserDto>>
+
+    @PUT("api/admin/users/{id}")
+    suspend fun adminUpdateUser(
+        @Path("id") userId: String,
+        @Body body: Map<String, Any>
+    ): Response<ApiResponse<Map<String, Any>>>
+
+    @DELETE("api/admin/users/{id}")
+    suspend fun adminDeleteUser(@Path("id") userId: String): Response<ApiResponse<Map<String, Any>>>
+
+    @PUT("api/admin/users/{id}/status")
+    suspend fun adminToggleUserStatus(
+        @Path("id") userId: String,
+        @Body body: Map<String, Any>
+    ): Response<ApiResponse<Map<String, Any>>>
 }

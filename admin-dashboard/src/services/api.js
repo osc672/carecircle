@@ -102,6 +102,29 @@ export const api = {
     ];
   },
 
+  // Create new user (Admin)
+  createUser: async (userData) => {
+    return await fetchWithAuth('/admin/users', {
+      method: 'POST',
+      body: JSON.stringify(userData)
+    });
+  },
+
+  // Update existing user (Admin)
+  updateUser: async (userId, userData) => {
+    return await fetchWithAuth(`/admin/users/${userId}`, {
+      method: 'PUT',
+      body: JSON.stringify(userData)
+    });
+  },
+
+  // Delete user (Admin)
+  deleteUser: async (userId) => {
+    return await fetchWithAuth(`/admin/users/${userId}`, {
+      method: 'DELETE'
+    });
+  },
+
   // Toggle user active status
   toggleUserStatus: async (userId, isActive) => {
     return await fetchWithAuth(`/admin/users/${userId}/status`, {

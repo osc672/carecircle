@@ -78,8 +78,11 @@ async function getDailyTasks(req, res) {
  */
 async function createTask(req, res) {
   try {
-    let { family_id, elderly_id, title, description, category = 'routine', scheduled_time, is_critical = false, is_recurring = false } = req.body;
+    let { family_id, elderly_id, title, description, category = 'other', scheduled_time, is_critical = false, is_recurring = false } = req.body;
     if (!title) return error(res, 'Task title is required', 400);
+
+    const validCategories = ['breakfast', 'lunch', 'dinner', 'water', 'walking', 'exercise', 'bathing', 'medicine', 'other'];
+    const sanitizedCategory = validCategories.includes(String(category).toLowerCase()) ? String(category).toLowerCase() : 'other';
 
     if (!family_id) {
       const fams = await query(
@@ -101,7 +104,7 @@ async function createTask(req, res) {
     await query(
       `INSERT INTO daily_tasks (id, family_id, elderly_id, title, description, category, scheduled_time, is_recurring, created_by)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [taskId, family_id, elderly_id, title, description || null, category, scheduled_time || '09:00:00', Boolean(is_recurring ?? is_critical), req.user.id]
+      [taskId, family_id, elderly_id, title, description || null, sanitizedCategory, scheduled_time || '09:00:00', Boolean(is_recurring ?? is_critical), req.user.id]
     );
 
     notifyFamilyMembers(family_id, {

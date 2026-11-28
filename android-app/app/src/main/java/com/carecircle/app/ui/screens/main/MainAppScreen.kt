@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.carecircle.app.ui.screens.admin.AdminDashboardScreen
 import com.carecircle.app.ui.screens.caregiver.CaregiverDashboardScreen
 import com.carecircle.app.ui.screens.dashboard.FamilyDashboardScreen
 import com.carecircle.app.ui.screens.emergency.EmergencySosScreen
@@ -45,11 +46,13 @@ fun MainAppScreen(
                         val headerTitle = when (role) {
                             "senior" -> if (isTe) "${uiState.currentUser?.fullName ?: "లక్ష్మి శర్మ"} (సీనియర్)" else "${uiState.currentUser?.fullName ?: "Senior Citizen"} View"
                             "caregiver" -> if (isTe) "నర్సింగ్ డ్యూటీ స్టేషన్" else "Caregiver Station"
+                            "admin" -> "CareCircle Admin Center"
                             else -> uiState.currentFamily?.name ?: "CareCircle Family Hub"
                         }
                         val roleSubtitle = when (role) {
                             "senior" -> if (isTe) "సీనియర్ మోడ్ యాక్టివ్ • పెద్ద అక్షరాలు" else "Senior Mode Active • Large Text"
                             "caregiver" -> "${uiState.currentUser?.fullName ?: "Staff Nurse"} • Duty Active"
+                            "admin" -> "${uiState.currentUser?.fullName ?: "Administrator"} • System Control & Users"
                             else -> "${uiState.currentUser?.fullName ?: "Family Member"} • Family Circle"
                         }
                         Text(
@@ -97,11 +100,13 @@ fun MainAppScreen(
             ) {
                 // Tab 0
                 val tab0Label = when (role) {
+                    "admin" -> "Admin Console"
                     "caregiver" -> if (isTe) "డ్యూటీ స్టేషన్" else "Duty Station"
                     "senior" -> if (isTe) "నా స్క్రీన్" else "My View"
                     else -> if (isTe) "హోమ్" else "Home"
                 }
                 val tab0Icon = when (role) {
+                    "admin" -> Icons.Filled.AdminPanelSettings
                     "caregiver" -> Icons.Filled.LocalHospital
                     "senior" -> Icons.Filled.Person
                     else -> Icons.Filled.Home
@@ -120,11 +125,13 @@ fun MainAppScreen(
 
                 // Tab 1
                 val tab1Label = when (role) {
+                    "admin" -> "Family Hub"
                     "caregiver" -> if (isTe) "మందులు" else "Med Admin"
                     "senior" -> if (isTe) "కుటుంబం" else "Family"
                     else -> if (isTe) "సీనియర్" else "Senior"
                 }
                 val tab1Icon = when (role) {
+                    "admin" -> Icons.Filled.Group
                     "caregiver" -> Icons.Filled.Medication
                     "senior" -> Icons.Filled.Group
                     else -> Icons.Filled.Person
@@ -204,6 +211,31 @@ fun MainAppScreen(
                 .padding(padding)
         ) {
             when (role) {
+                "admin" -> {
+                    when (selectedTab) {
+                        0 -> AdminDashboardScreen(
+                            viewModel = viewModel
+                        )
+                        1 -> FamilyDashboardScreen(
+                            viewModel = viewModel,
+                            onNavigateToMedicines = { selectedTab = 2 },
+                            onNavigateToEmergency = { selectedTab = 4 },
+                            onNavigateToHealth = { selectedTab = 3 },
+                            onNavigateToSeniorMode = { selectedTab = 1 }
+                        )
+                        2 -> MedicineScheduleScreen(
+                            viewModel = viewModel,
+                            onNavigateBack = { selectedTab = 0 }
+                        )
+                        3 -> HealthVitalsScreen(
+                            viewModel = viewModel
+                        )
+                        4 -> EmergencySosScreen(
+                            viewModel = viewModel,
+                            onNavigateBack = { selectedTab = 0 }
+                        )
+                    }
+                }
                 "caregiver" -> {
                     when (selectedTab) {
                         0 -> CaregiverDashboardScreen(

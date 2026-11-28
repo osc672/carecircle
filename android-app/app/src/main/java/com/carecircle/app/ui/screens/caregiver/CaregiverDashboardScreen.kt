@@ -395,7 +395,7 @@ fun CaregiverDashboardScreen(
                                 )
                             }
 
-                            if (med.status.lowercase() == "taken") {
+                            if (med.status?.lowercase() == "taken") {
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
                                     color = Color(0xFFDCFCE7)
