@@ -28,22 +28,41 @@ fun MainAppScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val isTe = uiState.isTelugu
+    val role = uiState.currentUser?.role ?: "family_member"
 
-    var selectedTab by remember { mutableStateOf(if (uiState.isSeniorMode) 1 else 0) }
+    var selectedTab by remember { mutableStateOf(if (role == "senior") 1 else 0) }
+
+    LaunchedEffect(uiState.currentUser?.id, uiState.currentUser?.role) {
+        if (uiState.currentUser?.role == "senior") {
+            selectedTab = 1
+        } else {
+            selectedTab = 0
+        }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Column {
+                        val headerTitle = when (role) {
+                            "senior" -> if (isTe) "లక్ష్మి శర్మ (సీనియర్)" else "Senior Citizen View"
+                            "caregiver" -> if (isTe) "నర్సింగ్ డ్యూటీ స్టేషన్" else "Caregiver Station"
+                            else -> uiState.currentFamily?.name ?: "CareCircle Family"
+                        }
+                        val roleSubtitle = when (role) {
+                            "senior" -> if (isTe) "సీనియర్ మోడ్ యాక్టివ్ • పెద్ద అక్షరాలు" else "Senior Mode Active • Large Text"
+                            "caregiver" -> "Anitha Reddy • Staff Nurse (Shift Active)"
+                            else -> "${uiState.currentUser?.fullName ?: "Rahul"} • Family Member"
+                        }
                         Text(
-                            text = uiState.currentFamily?.name ?: "CareCircle Family",
+                            text = headerTitle,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold,
                             color = CharcoalText
                         )
                         Text(
-                            text = "${uiState.currentUser?.fullName ?: "User"} (${uiState.currentUser?.role ?: "family"})",
+                            text = roleSubtitle,
                             fontSize = 12.sp,
                             color = SlateMuted
                         )
@@ -79,12 +98,22 @@ fun MainAppScreen(
                 containerColor = Color.White,
                 tonalElevation = 8.dp
             ) {
-                // 1. Family Home Dashboard
+                // 1. Home / Care Station
+                val homeLabel = when (role) {
+                    "caregiver" -> if (isTe) "డ్యూటీ" else "Station"
+                    "senior" -> if (isTe) "కుటుంబం" else "Family"
+                    else -> if (isTe) "హోమ్" else "Home"
+                }
                 NavigationBarItem(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
-                    icon = { Icon(Icons.Filled.Home, contentDescription = "Home") },
-                    label = { Text(if (isTe) "హోమ్" else "Home", fontSize = 11.sp) },
+                    icon = {
+                        Icon(
+                            imageVector = if (role == "caregiver") Icons.Filled.LocalHospital else Icons.Filled.Home,
+                            contentDescription = "Home"
+                        )
+                    },
+                    label = { Text(homeLabel, fontSize = 11.sp) },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = RoyalPurple,
                         selectedTextColor = RoyalPurple,
@@ -93,11 +122,12 @@ fun MainAppScreen(
                 )
 
                 // 2. Senior Mode (Accessible View)
+                val seniorLabel = if (role == "senior") (if (isTe) "నా స్క్రీన్" else "My View") else (if (isTe) "సీనియర్" else "Senior")
                 NavigationBarItem(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
                     icon = { Icon(Icons.Filled.Person, contentDescription = "Senior") },
-                    label = { Text(if (isTe) "సీనియర్" else "Senior", fontSize = 11.sp) },
+                    label = { Text(seniorLabel, fontSize = 11.sp) },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = RoyalPurple,
                         selectedTextColor = RoyalPurple,
@@ -106,11 +136,12 @@ fun MainAppScreen(
                 )
 
                 // 3. Medicines
+                val medsLabel = if (role == "caregiver") (if (isTe) "ఇవ్వాల్సిన మందులు" else "Administer") else (if (isTe) "మందులు" else "Meds")
                 NavigationBarItem(
                     selected = selectedTab == 2,
                     onClick = { selectedTab = 2 },
                     icon = { Icon(Icons.Filled.Medication, contentDescription = "Medicines") },
-                    label = { Text(if (isTe) "మందులు" else "Meds", fontSize = 11.sp) },
+                    label = { Text(medsLabel, fontSize = 11.sp) },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = RoyalPurple,
                         selectedTextColor = RoyalPurple,
@@ -119,11 +150,12 @@ fun MainAppScreen(
                 )
 
                 // 4. Health Vitals
+                val vitalsLabel = if (role == "caregiver") (if (isTe) "వైటల్స్ చెక్" else "Vitals Log") else (if (isTe) "ఆరోగ్యం" else "Vitals")
                 NavigationBarItem(
                     selected = selectedTab == 3,
                     onClick = { selectedTab = 3 },
                     icon = { Icon(Icons.Filled.Favorite, contentDescription = "Vitals") },
-                    label = { Text(if (isTe) "ఆరోగ్యం" else "Vitals", fontSize = 11.sp) },
+                    label = { Text(vitalsLabel, fontSize = 11.sp) },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = RoyalPurple,
                         selectedTextColor = RoyalPurple,

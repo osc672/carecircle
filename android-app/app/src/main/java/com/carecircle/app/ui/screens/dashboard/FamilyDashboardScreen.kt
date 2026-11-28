@@ -46,6 +46,23 @@ fun FamilyDashboardScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        val user = uiState.currentUser
+                        val role = user?.role ?: "family_member"
+                        val avatarEmoji = when (role) {
+                            "senior" -> "👵"
+                            "caregiver" -> "🩺"
+                            else -> "👨‍👩‍👦"
+                        }
+                        val titleText = when (role) {
+                            "senior" -> "లక్ష్మి శర్మ కుటుంబం"
+                            "caregiver" -> "Caregiver Duty Station"
+                            else -> uiState.currentFamily?.name ?: "Sharma Parivar"
+                        }
+                        val userSubtitle = when (role) {
+                            "senior" -> "Lakshmi Devi Sharma (Senior Citizen)"
+                            "caregiver" -> "Anitha Reddy (Staff Nurse - Shift Active)"
+                            else -> "${user?.fullName ?: "Rahul Sharma"} (Family Member)"
+                        }
                         Box(
                             modifier = Modifier
                                 .size(42.dp)
@@ -54,21 +71,20 @@ fun FamilyDashboardScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "RS",
-                                fontWeight = FontWeight.Bold,
-                                color = RoyalPurple
+                                text = avatarEmoji,
+                                fontSize = 20.sp
                             )
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "Sharma Parivar",
+                                text = titleText,
                                 style = MaterialTheme.typography.titleLarge,
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Rahul Sharma (Grandson)",
+                                text = userSubtitle,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = LavenderContainer
                             )
@@ -124,15 +140,31 @@ fun FamilyDashboardScreen(
                                 )
                             }
                             Spacer(modifier = Modifier.width(12.dp))
+                            val currentRole = uiState.currentUser?.role ?: "family_member"
+                            val cardTitle = when (currentRole) {
+                                "caregiver" -> "Assigned Patient: Lakshmi Sharma"
+                                "senior" -> if (uiState.isTelugu) "లక్ష్మి దేవి శర్మ (నా ప్రొఫైల్)" else "Lakshmi Devi Sharma (My Profile)"
+                                else -> "Lakshmi Devi Sharma"
+                            }
+                            val cardSubtitle = when (currentRole) {
+                                "caregiver" -> "Primary Care • Bed 1 • Blood Group B+"
+                                "senior" -> if (uiState.isTelugu) "రక్తపోటు స్థిరంగా ఉంది • రక్త గ్రూప్ B+" else "Vitals Stable • Blood Group B+"
+                                else -> "Grandmother • Blood Group B+"
+                            }
+                            val badgeText = when (currentRole) {
+                                "caregiver" -> "Active Patient 🩺"
+                                "senior" -> if (uiState.isTelugu) "సురక్షితం 😊" else "Safe & Well 😊"
+                                else -> "Checked-in 😊"
+                            }
                             Column {
                                 Text(
-                                    text = "Lakshmi Devi Sharma",
+                                    text = cardTitle,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 16.sp,
                                     color = CharcoalText
                                 )
                                 Text(
-                                    text = "Grandmother • Blood Group B+",
+                                    text = cardSubtitle,
                                     fontSize = 12.sp,
                                     color = SlateMuted
                                 )
@@ -144,7 +176,7 @@ fun FamilyDashboardScreen(
                             color = SuccessGreenContainer
                         ) {
                             Text(
-                                text = "Checked-in 😊",
+                                text = badgeText,
                                 color = SuccessGreen,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,

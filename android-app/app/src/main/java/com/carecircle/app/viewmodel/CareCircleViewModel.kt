@@ -72,23 +72,63 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     private fun handleDemoLogin(loginId: String) {
-        val isLakshmi = loginId.contains("lakshmi") || loginId == "1"
-        val role = if (isLakshmi) "senior" else "family_member"
-        val user = UserDto(
-            id = if (isLakshmi) "u-senior-001" else "u-family-001",
-            fullName = if (isLakshmi) "Lakshmi Devi Sharma" else "Rahul Sharma",
-            email = if (isLakshmi) "lakshmi.sharma@example.com" else "rahul.sharma@example.com",
-            phoneNumber = if (isLakshmi) "+919800000002" else "+919800000003",
-            role = role,
-            profileImageUrl = null,
-            preferredLanguage = if (isLakshmi) "te" else "en",
-            seniorModeEnabled = isLakshmi,
-            bloodGroup = "B+"
-        )
+        val trimmed = loginId.trim().lowercase()
+        val isLakshmi = trimmed.contains("lakshmi") || trimmed == "1"
+        val isNurse = trimmed.contains("anitha") || trimmed.contains("nurse") || trimmed.contains("caregiver") || trimmed == "3"
+
+        val user = when {
+            isLakshmi -> UserDto(
+                id = "u-senior-001",
+                fullName = "Lakshmi Devi Sharma",
+                email = "lakshmi.sharma@example.com",
+                phoneNumber = "+919800000002",
+                role = "senior",
+                profileImageUrl = null,
+                preferredLanguage = "te",
+                rawSeniorMode = true,
+                bloodGroup = "B+"
+            )
+            isNurse -> UserDto(
+                id = "u-caregiver-001",
+                fullName = "Anitha Reddy (Staff Nurse)",
+                email = "anitha.reddy@example.com",
+                phoneNumber = "+919800000004",
+                role = "caregiver",
+                profileImageUrl = null,
+                preferredLanguage = "en",
+                rawSeniorMode = false,
+                bloodGroup = "A+"
+            )
+            else -> UserDto(
+                id = "u-family-001",
+                fullName = "Rahul Sharma",
+                email = "rahul.sharma@example.com",
+                phoneNumber = "+919800000003",
+                role = "family_member",
+                profileImageUrl = null,
+                preferredLanguage = "en",
+                rawSeniorMode = false,
+                bloodGroup = "O+"
+            )
+        }
+
+        val familyName = when {
+            isNurse -> "CareCircle Clinical Station"
+            isLakshmi -> "లక్ష్మి శర్మ కుటుంబం"
+            else -> "Sharma Parivar"
+        }
+
         _uiState.value = _uiState.value.copy(
             isLoading = false,
             isLoggedIn = true,
             currentUser = user,
+            currentFamily = FamilySummaryDto(
+                id = "fc-sharma-001",
+                name = familyName,
+                inviteCode = "SHAR26",
+                avatarUrl = null,
+                members = null
+            ),
             familyId = "fc-sharma-001",
             isSeniorMode = isLakshmi,
             isTelugu = isLakshmi
@@ -107,17 +147,28 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
                 role = "family_member",
                 profileImageUrl = null,
                 preferredLanguage = "en",
-                seniorModeEnabled = false,
+                rawSeniorMode = false,
                 bloodGroup = "O+"
             )
             _uiState.value = _uiState.value.copy(
                 isLoading = false,
                 isLoggedIn = true,
                 currentUser = googleUser,
+                currentFamily = FamilySummaryDto(
+                    id = "fc-sharma-001",
+                    name = "Sharma Parivar",
+                    inviteCode = "SHAR26",
+                    avatarUrl = null,
+                    members = null
+                ),
                 familyId = "fc-sharma-001",
                 isSeniorMode = false,
                 isTelugu = false
             )
+            refreshDashboard()
+            onComplete()
+        }
+    }
             refreshDashboard()
             onComplete()
         }
