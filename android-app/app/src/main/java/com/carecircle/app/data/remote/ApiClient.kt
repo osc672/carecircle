@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
 object ApiClient {
 
     // Default Railway Production / Local fallback URL
-    private var baseUrl: String = "https://carecircle-production.up.railway.app/"
+    private var baseUrl: String = "https://carecircle-production-01b7f6ab.up.railway.app/"
     private var authToken: String? = null
 
     fun setAuthToken(token: String?) {
