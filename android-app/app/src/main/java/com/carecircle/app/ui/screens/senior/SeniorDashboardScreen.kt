@@ -103,7 +103,7 @@ fun SeniorDashboardScreen(
                             horizontalArrangement = Arrangement.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Warning,
+                                imageVector = Icons.Filled.Warning,
                                 contentDescription = "SOS",
                                 tint = Color.White,
                                 modifier = Modifier.size(36.dp)
@@ -201,7 +201,7 @@ fun SeniorDashboardScreen(
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = RoyalPurple)
                 ) {
-                    Icon(imageVector = Icons.Default.FamilyRestroom, contentDescription = null)
+                    Icon(imageVector = Icons.Filled.FamilyRestroom, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = if (isTe) "కుటుంబ డాష్‌బోర్డ్ చూడండి" else "View Full Family Dashboard",
@@ -281,7 +281,7 @@ fun SeniorMedicineCard(
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.CheckCircle,
+                        imageVector = Icons.Filled.CheckCircle,
                         contentDescription = "Taken",
                         tint = SuccessGreen
                     )

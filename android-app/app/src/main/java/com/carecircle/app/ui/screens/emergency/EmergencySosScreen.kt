@@ -151,7 +151,7 @@ fun EmergencySosScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Icon(
-                                imageVector = Icons.Default.CheckCircle,
+                                imageVector = Icons.Filled.CheckCircle,
                                 contentDescription = null,
                                 tint = EmergencyRed,
                                 modifier = Modifier.size(48.dp)
@@ -241,7 +241,7 @@ fun EmergencySosScreen(
                 EmergencyCallCard(
                     name = "Ambulance / Emergency Services (108)",
                     phone = "108",
-                    icon = Icons.Default.LocalHospital,
+                    icon = Icons.Filled.LocalHospital,
                     isEmergency = true
                 ) {
                     val callIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:108"))

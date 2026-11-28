@@ -78,7 +78,7 @@ fun FamilyDashboardScreen(
                     // Switch to Senior Mode
                     IconButton(onClick = onNavigateToSeniorMode) {
                         Icon(
-                            imageVector = Icons.Default.AccessibilityNew,
+                            imageVector = Icons.Filled.AccessibilityNew,
                             contentDescription = "Senior Mode",
                             tint = Color.White
                         )
@@ -172,7 +172,7 @@ fun FamilyDashboardScreen(
                     QuickModuleCard(
                         title = "Medicines",
                         subtitle = "3 Doses Today",
-                        icon = Icons.Default.Medication,
+                        icon = Icons.Filled.Medication,
                         color = RoyalPurple,
                         modifier = Modifier.weight(1f),
                         onClick = onNavigateToMedicines
@@ -180,7 +180,7 @@ fun FamilyDashboardScreen(
                     QuickModuleCard(
                         title = "Health Vitals",
                         subtitle = "BP: 128/82",
-                        icon = Icons.Default.Favorite,
+                        icon = Icons.Filled.Favorite,
                         color = Color(0xFF2563EB),
                         modifier = Modifier.weight(1f),
                         onClick = onNavigateToHealth
@@ -196,7 +196,7 @@ fun FamilyDashboardScreen(
                     QuickModuleCard(
                         title = "Emergency SOS",
                         subtitle = "1-Tap Help",
-                        icon = Icons.Default.Warning,
+                        icon = Icons.Filled.Warning,
                         color = EmergencyRed,
                         modifier = Modifier.weight(1f),
                         onClick = onNavigateToEmergency
@@ -204,7 +204,7 @@ fun FamilyDashboardScreen(
                     QuickModuleCard(
                         title = "Marketplace",
                         subtitle = "Nurses & Labs",
-                        icon = Icons.Default.LocalHospital,
+                        icon = Icons.Filled.LocalHospital,
                         color = Color(0xFF059669),
                         modifier = Modifier.weight(1f),
                         onClick = onNavigateToMedicines

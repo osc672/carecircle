@@ -11,9 +11,9 @@ import androidx.health.connect.client.records.StepsRecord
 class HealthConnectManager(private val context: Context) {
 
     val healthConnectClient by lazy {
-        if (HealthConnectClient.isProviderAvailable(context)) {
+        try {
             HealthConnectClient.getOrCreate(context)
-        } else {
+        } catch (e: Exception) {
             null
         }
     }
@@ -26,6 +26,6 @@ class HealthConnectManager(private val context: Context) {
     )
 
     fun isAvailable(): Boolean {
-        return HealthConnectClient.isProviderAvailable(context)
+        return healthConnectClient != null
     }
 }
