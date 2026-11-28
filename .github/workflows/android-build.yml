@@ -33,7 +33,17 @@ jobs:
 
       - name: Build Android Debug APK
         working-directory: ./android-app
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee ../build.log || {
+            ERR=$(grep -m 1 -E '(e: [^]+|FAILURE:[^]+)' ../build.log || echo 'Gradle build failed')
+            echo "::error::$ERR"
+            echo "### ❌ Build Failure Log" >> $GITHUB_STEP_SUMMARY
+            echo '```text' >> $GITHUB_STEP_SUMMARY
+            grep -E '(e: |FAILED|FAILURE|Exception|Caused by)' ../build.log | head -n 35 >> $GITHUB_STEP_SUMMARY || tail -n 50 ../build.log >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            exit 1
+          }
 
       - name: Sign APK with Persistent Keystore
         working-directory: ./android-app
