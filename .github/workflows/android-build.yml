@@ -48,15 +48,17 @@ jobs:
 
       - name: Build Android Debug APK
         working-directory: ./android-app
-        run: |
-          set -o pipefail
-          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log || (echo "### ❌ Build Failure Log" >> $GITHUB_STEP_SUMMARY && echo '```text' >> $GITHUB_STEP_SUMMARY && tail -n 60 build.log >> $GITHUB_STEP_SUMMARY && echo '```' >> $GITHUB_STEP_SUMMARY && exit 1)
+        run: gradle assembleDebug --no-daemon --stacktrace
 
-      - name: Prepare APK for Release
+      - name: Sign APK with Persistent Keystore
         working-directory: ./android-app
         run: |
           mkdir -p ../dist
-          cp app/build/outputs/apk/debug/app-debug.apk ../dist/CareCircle-v1.0.0.apk
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          echo "Using Android Build Tools at: $BUILD_TOOLS"
+          $BUILD_TOOLS/zipalign -v -p 4 app/build/outputs/apk/debug/app-debug.apk ../dist/CareCircle-aligned.apk || cp app/build/outputs/apk/debug/app-debug.apk ../dist/CareCircle-aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks keystore.jks --ks-pass pass:carecircle123 --ks-key-alias carecircle --key-pass pass:carecircle123 --out ../dist/CareCircle-v1.0.0.apk ../dist/CareCircle-aligned.apk
+          $BUILD_TOOLS/apksigner verify --verbose ../dist/CareCircle-v1.0.0.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
