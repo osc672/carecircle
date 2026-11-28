@@ -48,15 +48,7 @@ jobs:
 
       - name: Build Android Debug APK
         working-directory: ./android-app
-        run: |
-          set -o pipefail
-          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log || {
-            echo "### ❌ Build Failure Log" >> $GITHUB_STEP_SUMMARY
-            echo '```text' >> $GITHUB_STEP_SUMMARY
-            tail -n 60 build.log >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
-            exit 1
-          }
+        run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Prepare APK for Release
         working-directory: ./android-app
