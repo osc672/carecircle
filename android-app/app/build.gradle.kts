@@ -26,7 +26,6 @@ android {
             storePassword = "carecircle123"
             keyAlias = "carecircle"
             keyPassword = "carecircle123"
-            storeType = "PKCS12"
         }
     }
 
