@@ -33,7 +33,7 @@ fun MedicineScheduleScreen(
                 title = { Text("Medicine Management", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(imageVector = Icons.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -48,7 +48,7 @@ fun MedicineScheduleScreen(
                 containerColor = RoyalPurple,
                 contentColor = Color.White
             ) {
-                Icon(imageVector = Icons.Default.Add, contentDescription = "Add Medicine")
+                Icon(imageVector = Icons.Filled.Add, contentDescription = "Add Medicine")
             }
         }
     ) { padding ->

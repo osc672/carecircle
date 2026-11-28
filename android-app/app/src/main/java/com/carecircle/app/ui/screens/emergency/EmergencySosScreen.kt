@@ -60,7 +60,7 @@ fun EmergencySosScreen(
                 title = { Text("Emergency SOS", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(imageVector = Icons.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -90,7 +90,7 @@ fun EmergencySosScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Info,
+                        imageVector = Icons.Filled.Info,
                         contentDescription = null,
                         tint = RoyalPurple,
                         modifier = Modifier.size(28.dp)
@@ -192,7 +192,7 @@ fun EmergencySosScreen(
                             verticalArrangement = Arrangement.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Warning,
+                                imageVector = Icons.Filled.Warning,
                                 contentDescription = "SOS",
                                 tint = Color.White,
                                 modifier = Modifier.size(48.dp)
@@ -231,7 +231,7 @@ fun EmergencySosScreen(
                 EmergencyCallCard(
                     name = "Rahul Sharma (Grandson)",
                     phone = "+919800000003",
-                    icon = Icons.Default.Phone
+                    icon = Icons.Filled.Phone
                 ) {
                     val callIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:+919800000003"))
                     context.startActivity(callIntent)
