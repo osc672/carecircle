@@ -59,6 +59,38 @@ interface CareCircleApiService {
     @POST("api/daily-care/checkin")
     suspend fun submitCheckin(@Body body: Map<String, String>): Response<ApiResponse<Map<String, Any>>>
 
+    @GET("api/daily-care/tasks")
+    suspend fun getDailyTasks(
+        @Query("family_id") familyId: String? = null,
+        @Query("elderly_id") elderlyId: String? = null
+    ): Response<ApiResponse<List<CareTaskDto>>>
+
+    @POST("api/daily-care/tasks")
+    suspend fun createTask(@Body body: Map<String, Any>): Response<ApiResponse<CareTaskDto>>
+
+    @PUT("api/daily-care/tasks/{task_id}/status")
+    suspend fun toggleTaskStatus(
+        @Path("task_id") taskId: String,
+        @Body body: Map<String, String> = emptyMap()
+    ): Response<ApiResponse<Map<String, Any>>>
+
+    // 5b. Doctor Appointments
+    @GET("api/appointments")
+    suspend fun getAppointments(
+        @Query("family_id") familyId: String? = null,
+        @Query("elderly_id") elderlyId: String? = null,
+        @Query("status") status: String? = null
+    ): Response<ApiResponse<List<AppointmentDto>>>
+
+    @POST("api/appointments")
+    suspend fun createAppointment(@Body body: Map<String, Any>): Response<ApiResponse<AppointmentDto>>
+
+    @PUT("api/appointments/{id}/status")
+    suspend fun updateAppointmentStatus(
+        @Path("id") appointmentId: String,
+        @Body body: Map<String, String>
+    ): Response<ApiResponse<Map<String, Any>>>
+
     // 6. Health Metrics
     @POST("api/health-records")
     suspend fun recordHealthMetric(@Body body: Map<String, Any>): Response<ApiResponse<Map<String, Any>>>

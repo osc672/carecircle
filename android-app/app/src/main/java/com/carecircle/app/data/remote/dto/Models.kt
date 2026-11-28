@@ -115,5 +115,38 @@ data class DashboardOverviewDto(
     @SerializedName("elderlyMembers") val elderlyMembers: List<UserDto>?,
     @SerializedName("selectedElderlyId") val selectedElderlyId: String?,
     @SerializedName("todayMedicines") val todayMedicines: List<MedicineTodayItemDto>?,
+    @SerializedName("todayTasks") val todayTasks: List<CareTaskDto>?,
+    @SerializedName("upcomingAppointments") val upcomingAppointments: List<AppointmentDto>?,
     @SerializedName("activeAlerts") val activeAlerts: List<EmergencyAlertDto>?
+)
+
+// Daily Care Task
+data class CareTaskDto(
+    @SerializedName("id") val id: String,
+    @SerializedName("family_id") val familyId: String? = null,
+    @SerializedName("elderly_id") val elderlyId: String? = null,
+    @SerializedName("title") val title: String,
+    @SerializedName("description") val description: String? = null,
+    @SerializedName("category") val category: String = "routine",
+    @SerializedName("scheduled_time") val scheduledTime: String = "09:00:00",
+    @SerializedName("is_critical") val isCritical: Boolean = false,
+    @SerializedName("assignment_id") val assignmentId: String? = null,
+    @SerializedName("completion_status") val completionStatus: String = "pending", // 'pending', 'completed'
+    @SerializedName("completed_at") val completedAt: String? = null
+)
+
+// Doctor Appointment
+data class AppointmentDto(
+    @SerializedName("id") val id: String,
+    @SerializedName("family_id") val familyId: String? = null,
+    @SerializedName("elderly_id") val elderlyId: String? = null,
+    @SerializedName("elderly_name") val elderlyName: String? = null,
+    @SerializedName("doctor_id") val doctorId: String? = null,
+    @SerializedName("doctor_name") val doctorName: String,
+    @SerializedName("specialization") val specialization: String? = null,
+    @SerializedName("clinic_hospital") val clinicHospital: String? = null,
+    @SerializedName("appointment_date") val appointmentDate: String,
+    @SerializedName("reason") val reason: String? = null,
+    @SerializedName("status") val status: String = "scheduled", // 'scheduled', 'completed', 'cancelled'
+    @SerializedName("notes") val notes: String? = null
 )

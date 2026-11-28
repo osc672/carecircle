@@ -49,21 +49,80 @@ async function submitCheckin(req, res) {
  */
 async function getDailyTasks(req, res) {
   try {
-    const { family_id, elderly_id } = req.query;
-    if (!family_id || !elderly_id) return error(res, 'family_id and elderly_id are required', 400);
+    let { family_id, elderly_id } = req.query;
+    if (!family_id) {
+      const fams = await query(
+        `SELECT family_id FROM family_members WHERE user_id = ? AND status = 'active' LIMIT 1`,
+        [req.user.id]
+      );
+      family_id = fams.length > 0 ? fams[0].family_id : 'fc-sharma-001';
+    }
 
     const tasks = await query(
-      `SELECT dt.*, ta.id AS assignment_id, ta.status AS completion_status, ta.completed_at
+      `SELECT dt.*, ta.id AS assignment_id, COALESCE(ta.status, 'pending') AS completion_status, ta.completed_at
        FROM daily_tasks dt
        LEFT JOIN task_assignments ta ON ta.task_id = dt.id AND ta.target_date = CURDATE()
-       WHERE dt.family_id = ? AND dt.elderly_id = ?
+       WHERE dt.family_id = ?
        ORDER BY dt.scheduled_time ASC`,
-      [family_id, elderly_id]
+      [family_id]
     );
 
     return success(res, tasks);
   } catch (err) {
     return error(res, 'Failed to fetch daily tasks', 500, err.message);
+  }
+}
+
+/**
+ * Create a new care task
+ */
+async function createTask(req, res) {
+  try {
+    let { family_id, elderly_id, title, description, category = 'routine', scheduled_time, is_critical = false, is_recurring = false } = req.body;
+    if (!title) return error(res, 'Task title is required', 400);
+
+    if (!family_id) {
+      const fams = await query(
+        `SELECT family_id FROM family_members WHERE user_id = ? AND status = 'active' LIMIT 1`,
+        [req.user.id]
+      );
+      family_id = fams.length > 0 ? fams[0].family_id : 'fc-sharma-001';
+    }
+
+    if (!elderly_id) {
+      const [elderly] = await query(
+        `SELECT user_id FROM family_members WHERE family_id = ? AND role = 'elderly' LIMIT 1`,
+        [family_id]
+      );
+      elderly_id = elderly ? elderly.user_id : req.user.id;
+    }
+
+    const taskId = uuidv4();
+    await query(
+      `INSERT INTO daily_tasks (id, family_id, elderly_id, title, description, category, scheduled_time, is_recurring, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [taskId, family_id, elderly_id, title, description || null, category, scheduled_time || '09:00:00', Boolean(is_recurring ?? is_critical), req.user.id]
+    );
+
+    notifyFamilyMembers(family_id, {
+      title: `📋 New Task: ${title}`,
+      body: `A new care routine "${title}" was added for ${scheduled_time || 'today'}.`,
+      category: 'task',
+      payload: { taskId, title }
+    }).catch(err => console.error('[Task Notify Error]', err.message));
+
+    return success(res, {
+      id: taskId,
+      family_id,
+      elderly_id,
+      title,
+      description,
+      scheduled_time: scheduled_time || '09:00:00',
+      category,
+      completion_status: 'pending'
+    }, 'Care task created successfully', 201);
+  } catch (err) {
+    return error(res, 'Failed to create task', 500, err.message);
   }
 }
 
@@ -124,6 +183,7 @@ async function recordWaterIntake(req, res) {
 module.exports = {
   submitCheckin,
   getDailyTasks,
+  createTask,
   toggleTaskStatus,
   recordWaterIntake
 };

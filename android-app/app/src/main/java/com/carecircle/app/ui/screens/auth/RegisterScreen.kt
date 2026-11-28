@@ -124,6 +124,24 @@ fun RegisterScreen(
                 colors = CardDefaults.cardColors(containerColor = Color.White)
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
+                    // Error Message Banner
+                    uiState.errorMessage?.let { error ->
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = EmergencyRedContainer,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 12.dp)
+                        ) {
+                            Text(
+                                text = error,
+                                color = EmergencyRed,
+                                fontSize = 13.sp,
+                                modifier = Modifier.padding(10.dp)
+                            )
+                        }
+                    }
+
                     OutlinedTextField(
                         value = fullName,
                         onValueChange = { fullName = it },

@@ -426,6 +426,172 @@ fun CaregiverDashboardScreen(
                 }
             }
 
+            // 3b. PATIENT CARE ROUTINES & TASKS
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Patient Care & Nursing Tasks",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = CharcoalText
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = Color(0xFFCCFBF1)
+                    ) {
+                        Text(
+                            text = "Routine Care",
+                            color = Color(0xFF0F766E),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+            }
+
+            if (uiState.todayTasks.isNotEmpty()) {
+                items(uiState.todayTasks) { task ->
+                    val isCompleted = task.completionStatus == "completed"
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isCompleted) Color(0xFFF0FDF4) else Color.White
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Checkbox(
+                                    checked = isCompleted,
+                                    onCheckedChange = { viewModel.toggleCareTask(task) },
+                                    colors = CheckboxDefaults.colors(checkedColor = Color(0xFF0D9488))
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Column {
+                                    Text(
+                                        text = task.title,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 14.sp,
+                                        color = CharcoalText
+                                    )
+                                    Text(
+                                        text = "🕒 ${task.scheduledTime}${if (!task.description.isNullOrBlank()) " • ${task.description}" else ""}",
+                                        fontSize = 12.sp,
+                                        color = SlateMuted
+                                    )
+                                }
+                            }
+
+                            if (isCompleted) {
+                                Surface(
+                                    color = Color(0xFFDCFCE7),
+                                    shape = RoundedCornerShape(6.dp)
+                                ) {
+                                    Text(
+                                        text = "Completed ✅",
+                                        color = Color(0xFF16A34A),
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3c. DOCTOR APPOINTMENTS & CONSULTATIONS
+            if (uiState.upcomingAppointments.isNotEmpty()) {
+                item {
+                    Text(
+                        text = "Clinical Consultations & Appointments",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = CharcoalText
+                    )
+                }
+
+                items(uiState.upcomingAppointments) { apt ->
+                    val isDone = apt.status == "completed"
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isDone) Color(0xFFF8FAFC) else Color.White
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = apt.doctorName,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    color = CharcoalText
+                                )
+                                Text(
+                                    text = "${apt.specialization ?: "Specialist"} • ${apt.clinicHospital ?: "Hospital"}",
+                                    fontSize = 12.sp,
+                                    color = SlateMuted
+                                )
+                                Text(
+                                    text = "🕒 ${apt.appointmentDate}",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color(0xFF0D9488)
+                                )
+                            }
+
+                            if (!isDone) {
+                                Button(
+                                    onClick = { viewModel.completeAppointment(apt.id) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0D9488)),
+                                    shape = RoundedCornerShape(8.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                ) {
+                                    Text("Mark Done ✅", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
+                            } else {
+                                Surface(
+                                    color = Color(0xFFDCFCE7),
+                                    shape = RoundedCornerShape(6.dp)
+                                ) {
+                                    Text(
+                                        text = "Attended ✅",
+                                        color = Color(0xFF16A34A),
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // 4. Shift Handover Notes
             item {
                 Card(

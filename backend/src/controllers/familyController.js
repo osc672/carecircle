@@ -210,8 +210,18 @@ async function getFamilyDashboard(req, res) {
     // 4. Upcoming Doctor Appointments
     const appointments = await query(
       `SELECT * FROM appointments 
-       WHERE family_id = ? AND appointment_date >= NOW() AND status = 'scheduled'
-       ORDER BY appointment_date ASC LIMIT 3`,
+       WHERE family_id = ? AND status = 'scheduled'
+       ORDER BY appointment_date ASC LIMIT 10`,
+      [familyId]
+    );
+
+    // 4b. Today's Care Tasks
+    const todayTasks = await query(
+      `SELECT dt.*, ta.id AS assignment_id, COALESCE(ta.status, 'pending') AS completion_status, ta.completed_at
+       FROM daily_tasks dt
+       LEFT JOIN task_assignments ta ON ta.task_id = dt.id AND ta.target_date = CURDATE()
+       WHERE dt.family_id = ?
+       ORDER BY dt.scheduled_time ASC`,
       [familyId]
     );
 
@@ -244,6 +254,7 @@ async function getFamilyDashboard(req, res) {
       selectedElderlyId: targetElderlyId,
       todayMedicines,
       todayCheckin,
+      todayTasks,
       upcomingAppointments: appointments,
       activeAlerts,
       latestVitals

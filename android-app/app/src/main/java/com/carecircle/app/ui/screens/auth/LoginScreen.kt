@@ -266,7 +266,7 @@ fun LoginScreen(
 
             // Quick Demo Login Pills
             Text(
-                text = if (isTe) "తక్షణ డెమో లాగిన్:" else "Quick Demo Accounts (1-Tap):",
+                text = if (isTe) "తక్షణ డెమో ఖాతాలు (1-Tap Phone Login):" else "Quick Verified Accounts (1-Tap Login):",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = SlateMuted
@@ -276,31 +276,43 @@ fun LoginScreen(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 AssistChip(
                     onClick = {
-                        loginId = "lakshmi.sharma@example.com"
+                        loginId = "9800000001"
                         password = "Password@123"
                         viewModel.login(loginId, password, onLoginSuccess)
                     },
-                    label = { Text("👵 Senior", fontSize = 12.sp) }
+                    label = { Text("🛡️ Admin", fontSize = 11.sp) },
+                    modifier = Modifier.weight(1f)
                 )
                 AssistChip(
                     onClick = {
-                        loginId = "rahul.sharma@example.com"
+                        loginId = "9800000002"
                         password = "Password@123"
                         viewModel.login(loginId, password, onLoginSuccess)
                     },
-                    label = { Text("👨‍👩‍👦 Grandson", fontSize = 12.sp) }
+                    label = { Text("👵 Senior", fontSize = 11.sp) },
+                    modifier = Modifier.weight(1f)
                 )
                 AssistChip(
                     onClick = {
-                        loginId = "anitha.reddy@example.com"
+                        loginId = "9800000003"
                         password = "Password@123"
                         viewModel.login(loginId, password, onLoginSuccess)
                     },
-                    label = { Text("🩺 Nurse", fontSize = 12.sp) }
+                    label = { Text("👨‍👩‍👦 Family", fontSize = 11.sp) },
+                    modifier = Modifier.weight(1f)
+                )
+                AssistChip(
+                    onClick = {
+                        loginId = "9800000004"
+                        password = "Password@123"
+                        viewModel.login(loginId, password, onLoginSuccess)
+                    },
+                    label = { Text("🩺 Nurse", fontSize = 11.sp) },
+                    modifier = Modifier.weight(1f)
                 )
             }
 

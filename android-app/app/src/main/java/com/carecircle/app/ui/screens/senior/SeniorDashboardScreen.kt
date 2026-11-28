@@ -244,8 +244,194 @@ fun SeniorDashboardScreen(
                 SeniorMedicineCard(
                     medicine = med,
                     isTe = isTe,
-                    onTaken = { med.logId?.let { viewModel.confirmMedicineTaken(it) } }
+                    onTaken = { (med.logId ?: med.medicineId).let { viewModel.confirmMedicineTaken(it) } }
                 )
+            }
+
+            // 3b. TODAY'S CARE TASKS & ROUTINES (Senior accessible large touch targets)
+            item {
+                Text(
+                    text = if (isTe) "ఈరోజు పనులు & దినచర్య" else "Daily Routine Tasks",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = CharcoalText,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
+
+            if (uiState.todayTasks.isEmpty()) {
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Text(
+                            text = if (isTe) "ఈ రోజుకు పనులు ఏవీ లేవు." else "No daily tasks scheduled for today.",
+                            fontSize = 15.sp,
+                            color = SlateMuted,
+                            modifier = Modifier.padding(16.dp)
+                        )
+                    }
+                }
+            } else {
+                items(uiState.todayTasks) { task ->
+                    val isDone = task.completionStatus == "completed"
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isDone) Color(0xFFF0FDF4) else Color.White
+                        ),
+                        shape = RoundedCornerShape(18.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = task.title,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isDone) SlateMuted else CharcoalText
+                                )
+                                Text(
+                                    text = "🕒 ${task.scheduledTime}${if (!task.description.isNullOrBlank()) " • ${task.description}" else ""}",
+                                    fontSize = 14.sp,
+                                    color = SlateMuted
+                                )
+                            }
+
+                            if (isDone) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .background(SuccessGreenContainer, RoundedCornerShape(12.dp))
+                                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.CheckCircle,
+                                        contentDescription = "Done",
+                                        tint = SuccessGreen
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = if (isTe) "పూర్తయింది ✅" else "Done ✅",
+                                        color = SuccessGreen,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 14.sp
+                                    )
+                                }
+                            } else {
+                                Button(
+                                    onClick = { viewModel.toggleCareTask(task) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = SuccessGreen),
+                                    shape = RoundedCornerShape(14.dp),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+                                ) {
+                                    Text(
+                                        text = if (isTe) "చేసాను ✅" else "Done ✅",
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3c. DOCTOR VISITS (Senior View)
+            if (uiState.upcomingAppointments.isNotEmpty()) {
+                item {
+                    Text(
+                        text = if (isTe) "వైద్యుల సందర్శనలు" else "Upcoming Doctor Visits",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = CharcoalText,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
+
+                items(uiState.upcomingAppointments) { apt ->
+                    val isDone = apt.status == "completed"
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isDone) Color(0xFFF8FAFC) else Color.White
+                        ),
+                        shape = RoundedCornerShape(18.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column {
+                                    Text(
+                                        text = apt.doctorName,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 16.sp,
+                                        color = CharcoalText
+                                    )
+                                    Text(
+                                        text = "${apt.specialization ?: "డాక్టర్"} • ${apt.clinicHospital ?: "హాస్పిటల్"}",
+                                        fontSize = 13.sp,
+                                        color = SlateMuted
+                                    )
+                                }
+
+                                if (isDone) {
+                                    Surface(
+                                        color = SuccessGreenContainer,
+                                        shape = RoundedCornerShape(8.dp)
+                                    ) {
+                                        Text(
+                                            text = if (isTe) "ముగిసింది ✅" else "Completed ✅",
+                                            color = SuccessGreen,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                        )
+                                    }
+                                } else {
+                                    Button(
+                                        onClick = { viewModel.completeAppointment(apt.id) },
+                                        colors = ButtonDefaults.buttonColors(containerColor = SuccessGreen),
+                                        shape = RoundedCornerShape(10.dp),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                    ) {
+                                        Text(
+                                            text = if (isTe) "హాజరయ్యాను ✅" else "Attended ✅",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White
+                                        )
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "🕒 ${apt.appointmentDate}",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = RoyalPurple
+                            )
+                        }
+                    }
+                }
             }
 
             // 4. CALL FAMILY / SWITCH TO FULL DASHBOARD
