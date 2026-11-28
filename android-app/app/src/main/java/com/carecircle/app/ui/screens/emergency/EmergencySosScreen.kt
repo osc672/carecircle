@@ -172,7 +172,7 @@ fun EmergencySosScreen(
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Button(
-                                onClick = { viewModel.clearAlert() },
+                                onClick = { uiState.activeSosAlert?.let { viewModel.resolveEmergencySos(it.id) } ?: viewModel.clearAlert() },
                                 colors = ButtonDefaults.buttonColors(containerColor = EmergencyRed)
                             ) {
                                 Text("Mark as Safe", color = Color.White, fontWeight = FontWeight.Bold)

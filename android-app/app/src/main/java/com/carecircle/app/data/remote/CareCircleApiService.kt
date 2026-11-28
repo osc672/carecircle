@@ -49,6 +49,12 @@ interface CareCircleApiService {
     @POST("api/emergency/sos")
     suspend fun triggerSOS(@Body body: Map<String, Any>): Response<ApiResponse<Map<String, Any>>>
 
+    @POST("api/emergency/{id}/resolve")
+    suspend fun resolveSOS(
+        @Path("id") alertId: String,
+        @Body body: Map<String, String> = emptyMap()
+    ): Response<ApiResponse<Map<String, Any>>>
+
     // 5. Daily Check-in & Tasks
     @POST("api/daily-care/checkin")
     suspend fun submitCheckin(@Body body: Map<String, String>): Response<ApiResponse<Map<String, Any>>>

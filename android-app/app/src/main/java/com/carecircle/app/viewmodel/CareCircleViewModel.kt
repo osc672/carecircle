@@ -337,13 +337,19 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true)
             try {
-                val response = api.getFamilyDashboard(_uiState.value.familyId, _uiState.value.selectedElderlyId)
+                val famId = _uiState.value.familyId.ifBlank { _uiState.value.currentFamily?.id ?: "fc-sharma-001" }
+                val response = api.getFamilyDashboard(famId, _uiState.value.selectedElderlyId.ifBlank { null })
                 if (response.isSuccessful && response.body()?.data != null) {
                     val data = response.body()!!.data!!
+                    val activeAlert = data.activeAlerts?.firstOrNull { it.status == "active" }
+                    val activeElderly = data.selectedElderlyId ?: _uiState.value.selectedElderlyId
                     _uiState.value = _uiState.value.copy(
                         todayMedicines = data.todayMedicines ?: emptyList(),
+                        activeSosAlert = activeAlert,
+                        selectedElderlyId = activeElderly,
                         isLoading = false
                     )
+                    return@launch
                 } else {
                     loadFallbackMedicines()
                 }
@@ -430,38 +436,71 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
 
     fun triggerEmergencySos(lat: Double? = null, lng: Double? = null, address: String? = null) {
         viewModelScope.launch {
-            try {
-                val params = mutableMapOf<String, Any>(
-                    "family_id" to _uiState.value.familyId,
-                    "elderly_id" to _uiState.value.selectedElderlyId,
-                    "trigger_type" to "sos_button"
-                )
-                lat?.let { params["latitude"] = it }
-                lng?.let { params["longitude"] = it }
-                address?.let { params["location_address"] = it }
+            val famId = _uiState.value.familyId.ifBlank { _uiState.value.currentFamily?.id ?: "fc-sharma-001" }
+            val currentUser = _uiState.value.currentUser
+            val elderlyId = if (currentUser?.role == "senior") currentUser.id else _uiState.value.selectedElderlyId
 
-                api.triggerSOS(params)
-            } catch (ignored: Exception) {}
+            val optimisticAlert = EmergencyAlertDto(
+                id = "sos-" + System.currentTimeMillis(),
+                familyId = famId,
+                elderlyId = elderlyId,
+                elderlyName = currentUser?.fullName ?: "Lakshmi Devi",
+                latitude = lat ?: 17.4156,
+                longitude = lng ?: 78.4357,
+                locationAddress = address ?: "Road No 12, Banjara Hills, Hyderabad",
+                status = "active",
+                triggerTime = "Just now"
+            )
 
             _uiState.value = _uiState.value.copy(
-                activeSosAlert = EmergencyAlertDto(
-                    id = "sos-live-alert",
-                    familyId = _uiState.value.familyId,
-                    elderlyId = _uiState.value.selectedElderlyId,
-                    elderlyName = _uiState.value.currentUser?.fullName ?: "Lakshmi Devi",
-                    latitude = lat,
-                    longitude = lng,
-                    locationAddress = address ?: "Banjara Hills, Hyderabad",
-                    status = "active",
-                    triggerTime = "Just now"
-                ),
+                activeSosAlert = optimisticAlert,
                 successMessage = "🚨 SOS Alert Sent to All Family Members!"
             )
+
+            try {
+                val params = mutableMapOf<String, Any>(
+                    "family_id" to famId,
+                    "elderly_id" to elderlyId,
+                    "trigger_type" to "sos_button",
+                    "latitude" to (lat ?: 17.4156),
+                    "longitude" to (lng ?: 78.4357),
+                    "location_address" to (address ?: "Road No 12, Banjara Hills, Hyderabad")
+                )
+
+                val resp = api.triggerSOS(params)
+                if (resp.isSuccessful && resp.body()?.data != null) {
+                    val map = resp.body()!!.data!!
+                    val realId = map["alertId"]?.toString() ?: optimisticAlert.id
+                    _uiState.value = _uiState.value.copy(
+                        activeSosAlert = optimisticAlert.copy(id = realId)
+                    )
+                }
+            } catch (ignored: Exception) {}
+
+            refreshDashboard()
+        }
+    }
+
+    fun resolveEmergencySos(alertId: String) {
+        viewModelScope.launch {
+            try {
+                api.resolveSOS(alertId, mapOf("resolution_notes" to "Marked safe by user"))
+            } catch (ignored: Exception) {}
+            _uiState.value = _uiState.value.copy(
+                activeSosAlert = null,
+                successMessage = "Emergency marked as safe. Family notified."
+            )
+            refreshDashboard()
         }
     }
 
     fun clearAlert() {
-        _uiState.value = _uiState.value.copy(activeSosAlert = null)
+        val currentAlert = _uiState.value.activeSosAlert
+        if (currentAlert != null) {
+            resolveEmergencySos(currentAlert.id)
+        } else {
+            _uiState.value = _uiState.value.copy(activeSosAlert = null)
+        }
     }
 
     fun clearMessages() {

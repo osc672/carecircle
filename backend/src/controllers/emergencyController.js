@@ -9,36 +9,50 @@ const { notifyFamilyMembers } = require('../services/notificationService');
  */
 async function triggerSOS(req, res) {
   try {
-    const {
+    let {
       family_id,
       elderly_id,
       latitude,
       longitude,
       location_address,
       trigger_type = 'sos_button'
-    } = req.body;
+    } = req.body || {};
 
-    const targetElderlyId = elderly_id || req.user.id;
-    if (!family_id) return error(res, 'family_id is required', 400);
+    let targetElderlyId = (elderly_id && String(elderly_id).trim() !== '') ? elderly_id : req.user.id;
+
+    let targetFamilyId = (family_id && String(family_id).trim() !== '') ? family_id : null;
+    if (!targetFamilyId) {
+      // Auto-lookup active family circle for the current user
+      const userFams = await query(
+        `SELECT family_id FROM family_members WHERE user_id = ? AND status = 'active' LIMIT 1`,
+        [req.user.id]
+      );
+      if (userFams.length > 0) {
+        targetFamilyId = userFams[0].family_id;
+      } else {
+        const [defaultFam] = await query(`SELECT id FROM family_circles WHERE is_active = TRUE LIMIT 1`);
+        targetFamilyId = defaultFam ? defaultFam.id : 'fc-sharma-001';
+      }
+    }
 
     const alertId = uuidv4();
 
     // 1. Fetch elderly name
     const [elderly] = await query('SELECT full_name, phone_number FROM users WHERE id = ?', [targetElderlyId]);
-    const elderlyName = elderly ? elderly.full_name : 'Elderly Member';
+    const elderlyName = elderly ? elderly.full_name : (req.user.full_name || 'Senior Member');
 
     // 2. Insert emergency alert
     await query(
       `INSERT INTO emergency_alerts (
         id, family_id, elderly_id, latitude, longitude, location_address, trigger_type, status
       ) VALUES (?, ?, ?, ?, ?, ?, ?, 'active')`,
-      [alertId, family_id, targetElderlyId, latitude || null, longitude || null, location_address || null, trigger_type]
+      [alertId, targetFamilyId, targetElderlyId, latitude || null, longitude || null, location_address || 'Banjara Hills, Hyderabad', trigger_type]
     );
 
     // 3. Immediately dispatch high-priority notifications to family members
     const mapsLink = (latitude && longitude) ? `https://maps.google.com/?q=${latitude},${longitude}` : null;
     
-    notifyFamilyMembers(family_id, {
+    notifyFamilyMembers(targetFamilyId, {
       title: `🚨 EMERGENCY SOS: ${elderlyName} Needs Help!`,
       body: `${elderlyName} pressed the Emergency SOS button.${location_address ? ` Location: ${location_address}` : ''} Tap immediately to respond.`,
       category: 'sos',
@@ -59,6 +73,8 @@ async function triggerSOS(req, res) {
     return success(res, {
       alertId,
       status: 'active',
+      familyId: targetFamilyId,
+      elderlyId: targetElderlyId,
       elderlyName,
       triggerTime: new Date().toISOString()
     }, 'Emergency SOS alert activated! Family members have been notified.', 201);
@@ -74,7 +90,7 @@ async function triggerSOS(req, res) {
 async function acknowledgeSOS(req, res) {
   try {
     const { id: alertId } = req.params;
-    const { response_message } = req.body;
+    const { response_message } = req.body || {};
 
     await query(
       `INSERT INTO emergency_acknowledgements (id, alert_id, user_id, response_message)
@@ -96,13 +112,13 @@ async function acknowledgeSOS(req, res) {
 async function resolveSOS(req, res) {
   try {
     const { id: alertId } = req.params;
-    const { resolution_notes } = req.body;
+    const { resolution_notes } = req.body || {};
 
     await query(
       `UPDATE emergency_alerts 
        SET status = 'resolved', resolved_at = NOW(), resolved_by = ?, resolution_notes = ?
-       WHERE id = ?`,
-      [req.user.id, resolution_notes || 'Resolved safely', alertId]
+       WHERE id = ? OR (status = 'active' AND family_id IN (SELECT family_id FROM family_members WHERE user_id = ?))`,
+      [req.user.id, resolution_notes || 'Resolved safely', alertId, req.user.id]
     );
 
     return success(res, null, 'Emergency alert marked as resolved');

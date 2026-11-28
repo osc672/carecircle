@@ -84,38 +84,94 @@ fun SeniorDashboardScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 1. EMERGENCY SOS BUTTON (Extra Large & High Contrast)
+            // 1. EMERGENCY SOS BUTTON (Or Active SOS with Cancel/Safe)
             item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = EmergencyRed),
-                    shape = RoundedCornerShape(20.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
-                ) {
-                    Button(
-                        onClick = onNavigateToEmergency,
-                        colors = ButtonDefaults.buttonColors(containerColor = EmergencyRed),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 12.dp)
+                if (uiState.activeSosAlert != null) {
+                    val alert = uiState.activeSosAlert!!
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = EmergencyRedContainer),
+                        shape = RoundedCornerShape(20.dp),
+                        border = androidx.compose.foundation.BorderStroke(2.dp, EmergencyRed),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(18.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Warning,
-                                contentDescription = "SOS",
-                                tint = Color.White,
-                                modifier = Modifier.size(36.dp)
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Filled.Warning,
+                                    contentDescription = "Active Alert",
+                                    tint = EmergencyRed,
+                                    modifier = Modifier.size(36.dp)
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = if (isTe) "అత్యవసర హెచ్చరిక సక్రియంగా ఉంది!" else "EMERGENCY SOS IS ACTIVE!",
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.Black,
+                                    color = EmergencyRed
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = if (isTe) "అత్యవసర సహాయం (SOS)" else "EMERGENCY SOS",
-                                fontSize = 22.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color.White
+                                text = if (isTe) "మీ కుటుంబ సభ్యులు మరియు నర్సుకు సమాచారం అందించబడింది." else "Your family members and nurse have been notified.",
+                                fontSize = 13.sp,
+                                color = CharcoalText
                             )
+                            Spacer(modifier = Modifier.height(14.dp))
+                            Button(
+                                onClick = { viewModel.resolveEmergencySos(alert.id) },
+                                colors = ButtonDefaults.buttonColors(containerColor = SuccessGreen),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(52.dp)
+                            ) {
+                                Text(
+                                    text = if (isTe) "నేను సురక్షితంగా ఉన్నాను (ముగించు) ✅" else "I Am Safe Now (Cancel SOS) ✅",
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = EmergencyRed),
+                        shape = RoundedCornerShape(20.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+                    ) {
+                        Button(
+                            onClick = onNavigateToEmergency,
+                            colors = ButtonDefaults.buttonColors(containerColor = EmergencyRed),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 12.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Warning,
+                                    contentDescription = "SOS",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(36.dp)
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Text(
+                                    text = if (isTe) "అత్యవసర సహాయం (SOS)" else "EMERGENCY SOS",
+                                    fontSize = 22.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color.White
+                                )
+                            }
                         }
                     }
                 }

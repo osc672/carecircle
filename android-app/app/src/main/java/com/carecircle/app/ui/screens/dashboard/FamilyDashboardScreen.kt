@@ -111,6 +111,182 @@ fun FamilyDashboardScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // 🚨 ACTIVE EMERGENCY SOS BANNER (High Visibility)
+            uiState.activeSosAlert?.let { alert ->
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = EmergencyRedContainer),
+                        shape = RoundedCornerShape(16.dp),
+                        border = androidx.compose.foundation.BorderStroke(2.dp, EmergencyRed),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Warning,
+                                        contentDescription = "Alert",
+                                        tint = EmergencyRed,
+                                        modifier = Modifier.size(28.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "🚨 EMERGENCY SOS ACTIVE!",
+                                        fontWeight = FontWeight.Black,
+                                        fontSize = 15.sp,
+                                        color = EmergencyRed
+                                    )
+                                }
+                                Surface(
+                                    color = EmergencyRed,
+                                    shape = RoundedCornerShape(8.dp)
+                                ) {
+                                    Text(
+                                        text = "URGENT",
+                                        color = Color.White,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "${alert.elderlyName ?: "Grandmother"} triggered an Emergency SOS alert!",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = CharcoalText
+                            )
+                            Text(
+                                text = "Location: ${alert.locationAddress ?: "Road No 12, Banjara Hills, Hyderabad"}",
+                                fontSize = 12.sp,
+                                color = SlateMuted
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Button(
+                                    onClick = onNavigateToEmergency,
+                                    colors = ButtonDefaults.buttonColors(containerColor = EmergencyRed),
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("Open SOS Details", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                }
+                                OutlinedButton(
+                                    onClick = { viewModel.resolveEmergencySos(alert.id) },
+                                    shape = RoundedCornerShape(10.dp),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF16A34A)),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF16A34A)),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("Mark as Safe ✅", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 🚨 ACTIVE EMERGENCY SOS BANNER (High Visibility)
+            uiState.activeSosAlert?.let { alert ->
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = EmergencyRedContainer),
+                        shape = RoundedCornerShape(16.dp),
+                        border = androidx.compose.foundation.BorderStroke(2.dp, EmergencyRed),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Warning,
+                                        contentDescription = "Alert",
+                                        tint = EmergencyRed,
+                                        modifier = Modifier.size(28.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "🚨 EMERGENCY SOS ACTIVE!",
+                                        fontWeight = FontWeight.Black,
+                                        fontSize = 15.sp,
+                                        color = EmergencyRed
+                                    )
+                                }
+                                Surface(
+                                    color = EmergencyRed,
+                                    shape = RoundedCornerShape(8.dp)
+                                ) {
+                                    Text(
+                                        text = "URGENT",
+                                        color = Color.White,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "${alert.elderlyName ?: "Grandmother"} triggered an Emergency SOS alert!",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = CharcoalText
+                            )
+                            Text(
+                                text = "Location: ${alert.locationAddress ?: "Road No 12, Banjara Hills, Hyderabad"}",
+                                fontSize = 12.sp,
+                                color = SlateMuted
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Button(
+                                    onClick = onNavigateToEmergency,
+                                    colors = ButtonDefaults.buttonColors(containerColor = EmergencyRed),
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("Open SOS Details", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                }
+                                OutlinedButton(
+                                    onClick = { viewModel.resolveEmergencySos(alert.id) },
+                                    shape = RoundedCornerShape(10.dp),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF16A34A)),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF16A34A)),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("Mark as Safe ✅", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // Elderly Profile Selector Card
             item {
                 Card(
