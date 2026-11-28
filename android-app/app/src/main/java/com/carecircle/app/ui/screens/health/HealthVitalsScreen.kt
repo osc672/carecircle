@@ -21,7 +21,8 @@ import com.carecircle.app.viewmodel.CareCircleViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HealthVitalsScreen(
-    viewModel: CareCircleViewModel
+    viewModel: CareCircleViewModel,
+    onNavigateBack: (() -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val isTe = uiState.isTelugu
@@ -32,6 +33,13 @@ fun HealthVitalsScreen(
         topBar = {
             TopAppBar(
                 title = { Text(if (isTe) "ఆరోగ్య పారామితులు" else "Health Vitals", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    if (onNavigateBack != null) {
+                        IconButton(onClick = onNavigateBack) {
+                            Icon(imageVector = Icons.Filled.ArrowBack, contentDescription = "Back")
+                        }
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.White,
                     titleContentColor = CharcoalText

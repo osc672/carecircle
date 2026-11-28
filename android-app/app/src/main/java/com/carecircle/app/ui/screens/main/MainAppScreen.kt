@@ -64,7 +64,7 @@ fun MainAppScreen(
                     }
 
                     // Logout Button
-                    IconButton(onClick = { viewModel.logout(onLogout) }) {
+                    IconButton(onClick = onLogout) {
                         Icon(
                             imageVector = Icons.Filled.ExitToApp,
                             contentDescription = "Log Out",

@@ -221,10 +221,10 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun logout(onComplete: () -> Unit) {
+    fun logout(onComplete: (() -> Unit)? = null) {
         ApiClient.setAuthToken(null)
         _uiState.value = UiState()
-        onComplete()
+        onComplete?.invoke()
     }
 
     fun toggleSeniorMode(enabled: Boolean) {
