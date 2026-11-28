@@ -35,24 +35,15 @@ jobs:
         working-directory: ./android-app
         run: |
           set -o pipefail
-          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee ../build.log || {
-            ERR=$(grep -m 1 -E '(e: [^]+|FAILURE:[^]+)' ../build.log || echo 'Gradle build failed')
-            echo "::error::$ERR"
-            echo "### ❌ Build Failure Log" >> $GITHUB_STEP_SUMMARY
-            echo '```text' >> $GITHUB_STEP_SUMMARY
-            grep -E '(e: |FAILED|FAILURE|Exception|Caused by)' ../build.log | head -n 35 >> $GITHUB_STEP_SUMMARY || tail -n 50 ../build.log >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
-            exit 1
-          }
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log || (echo "=== GRADLE FAILURE LOG ===" && cat build.log | grep -E "(e: |error:|FAILED|Exception)" | head -n 40 && exit 1)
 
-      - name: Sign APK with Persistent Keystore
+      - name: Prepare Signed APK for Release
         working-directory: ./android-app
         run: |
           mkdir -p ../dist
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist/CareCircle-v1.0.0.apk
           BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
           echo "Using Android Build Tools at: $BUILD_TOOLS"
-          $BUILD_TOOLS/zipalign -v -p 4 app/build/outputs/apk/debug/app-debug.apk ../dist/CareCircle-aligned.apk || cp app/build/outputs/apk/debug/app-debug.apk ../dist/CareCircle-aligned.apk
-          $BUILD_TOOLS/apksigner sign --ks keystore.jks --ks-pass pass:carecircle123 --ks-key-alias carecircle --key-pass pass:carecircle123 --out ../dist/CareCircle-v1.0.0.apk ../dist/CareCircle-aligned.apk
           $BUILD_TOOLS/apksigner verify --verbose ../dist/CareCircle-v1.0.0.apk
 
       - name: Upload APK Artifact

@@ -29,6 +29,28 @@ data class UserDto(
             is String -> rawSeniorMode == "1" || rawSeniorMode.equals("true", ignoreCase = true)
             else -> false
         }
+
+    constructor(
+        id: String,
+        fullName: String,
+        email: String,
+        phoneNumber: String,
+        role: String,
+        profileImageUrl: String?,
+        preferredLanguage: String = "en",
+        seniorModeEnabled: Boolean = false,
+        bloodGroup: String?
+    ) : this(
+        id = id,
+        fullName = fullName,
+        email = email,
+        phoneNumber = phoneNumber,
+        role = role,
+        profileImageUrl = profileImageUrl,
+        preferredLanguage = preferredLanguage,
+        rawSeniorMode = seniorModeEnabled,
+        bloodGroup = bloodGroup
+    )
 }
 
 data class AuthResponseData(

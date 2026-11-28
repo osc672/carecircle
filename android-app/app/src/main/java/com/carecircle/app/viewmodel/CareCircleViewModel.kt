@@ -216,7 +216,7 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
                     role = role,
                     profileImageUrl = null,
                     preferredLanguage = "en",
-                    seniorModeEnabled = role == "senior",
+                    rawSeniorMode = role == "senior",
                     bloodGroup = "A+"
                 )
                 _uiState.value = _uiState.value.copy(

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "admin-dashboard": {
+      "root": "admin-dashboard",
+      "framework": "vite"
+    },
+    "backend": {
+      "root": "backend",
+      "framework": "node"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": { "service": "backend" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "service": "admin-dashboard" }
+    }
+  ]
+}
