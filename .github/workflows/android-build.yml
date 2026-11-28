@@ -33,23 +33,7 @@ jobs:
 
       - name: Build Android Debug APK
         working-directory: ./android-app
-        run: |
-          gradle assembleDebug --no-daemon --stacktrace > ../build_log.txt 2>&1 || touch ../build_failed.txt
-
-      - name: Upload Build Log Artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log-text
-          path: build_log.txt
-
-      - name: Check Build Result
-        run: |
-          if [ -f "build_failed.txt" ]; then
-            echo "================ KOTLIN / GRADLE FAILURE LOG ================"
-            grep -E "(e: |error:|FAILED|FAILURE|Exception)" build_log.txt | head -n 30 || cat build_log.txt | tail -n 50
-            exit 1
-          fi
+        run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Sign APK with Persistent Keystore
         working-directory: ./android-app
