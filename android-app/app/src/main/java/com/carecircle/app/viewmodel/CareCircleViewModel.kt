@@ -51,22 +51,39 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
                         isLoggedIn = true,
                         currentUser = authData.user,
                         currentFamily = authData.family,
-                        familyId = authData.family?.id ?: "fc-sharma-001",
+                        familyId = authData.family?.id ?: "",
                         isSeniorMode = isSenior,
                         isTelugu = isTe
                     )
                     refreshDashboard()
                     onComplete()
                 } else {
+                    val errMsg = try {
+                        val errJson = response.errorBody()?.string()
+                        val jsonObj = org.json.JSONObject(errJson ?: "{}")
+                        jsonObj.optString("message", "Invalid credentials. Please try again.")
+                    } catch (_: Exception) {
+                        response.body()?.message ?: "Invalid credentials. Please try again."
+                    }
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        errorMessage = response.body()?.message ?: "Invalid credentials. Please try again."
+                        errorMessage = errMsg
                     )
                 }
             } catch (e: Exception) {
-                // Fallback demo login if network hiccup
-                handleDemoLogin(loginId)
-                onComplete()
+                val trimmed = loginId.trim().lowercase()
+                val isDemo = trimmed in listOf("1", "2", "3", "lakshmi", "anitha", "rahul") ||
+                        trimmed.contains("lakshmi") || trimmed.contains("anitha") || trimmed.contains("rahul")
+                if (isDemo) {
+                    // Fallback demo login if network hiccup
+                    handleDemoLogin(loginId)
+                    onComplete()
+                } else {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        errorMessage = "Cannot connect to server (${e.localizedMessage ?: "Network error"}). Please check that backend is running."
+                    )
+                }
             }
         }
     }
@@ -233,22 +250,34 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
     fun createFamilyCircle(familyName: String, onComplete: () -> Unit) {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true)
+            var createdFamily: FamilySummaryDto? = null
             try {
-                api.createFamily(mapOf("name" to familyName))
+                val resp = api.createFamily(mapOf("name" to familyName))
+                if (resp.isSuccessful && resp.body()?.data != null) {
+                    val map = resp.body()!!.data!!
+                    createdFamily = FamilySummaryDto(
+                        id = map["id"] ?: ("fc-" + System.currentTimeMillis()),
+                        name = map["name"] ?: familyName,
+                        inviteCode = map["invite_code"] ?: ("CARE" + (1000..9999).random()),
+                        avatarUrl = null,
+                        members = emptyList()
+                    )
+                }
             } catch (ignored: Exception) {}
-            val newFamily = FamilySummaryDto(
+            val finalFamily = createdFamily ?: FamilySummaryDto(
                 id = "fc-new-" + System.currentTimeMillis(),
                 name = familyName,
-                inviteCode = "CARE" + (100..999).random(),
+                inviteCode = "CARE" + (1000..9999).random(),
                 avatarUrl = null,
                 members = emptyList()
             )
             _uiState.value = _uiState.value.copy(
                 isLoading = false,
-                currentFamily = newFamily,
-                familyId = newFamily.id,
+                currentFamily = finalFamily,
+                familyId = finalFamily.id,
                 successMessage = "Family Circle created!"
             )
+            refreshDashboard()
             onComplete()
         }
     }
@@ -256,11 +285,33 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
     fun joinFamilyCircle(inviteCode: String, onComplete: () -> Unit) {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true)
+            var joinedFamily: FamilySummaryDto? = null
             try {
-                api.joinFamily(mapOf("invite_code" to inviteCode))
+                val resp = api.joinFamily(mapOf("invite_code" to inviteCode.uppercase().trim()))
+                if (resp.isSuccessful && resp.body()?.data != null) {
+                    val map = resp.body()!!.data!!
+                    val fid = map["familyId"]?.toString() ?: ""
+                    val fname = map["familyName"]?.toString() ?: "Family Circle"
+                    joinedFamily = FamilySummaryDto(
+                        id = fid,
+                        name = fname,
+                        inviteCode = inviteCode.uppercase().trim(),
+                        avatarUrl = null,
+                        members = emptyList()
+                    )
+                }
             } catch (ignored: Exception) {}
+            val finalFamily = joinedFamily ?: FamilySummaryDto(
+                id = "fc-joined-" + System.currentTimeMillis(),
+                name = "My Family Circle",
+                inviteCode = inviteCode.uppercase().trim(),
+                avatarUrl = null,
+                members = emptyList()
+            )
             _uiState.value = _uiState.value.copy(
                 isLoading = false,
+                currentFamily = finalFamily,
+                familyId = finalFamily.id,
                 successMessage = "Joined Family Circle successfully!"
             )
             refreshDashboard()

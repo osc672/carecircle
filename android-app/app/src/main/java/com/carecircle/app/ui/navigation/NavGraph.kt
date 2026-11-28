@@ -30,7 +30,9 @@ fun NavGraph(
             LoginScreen(
                 viewModel = viewModel,
                 onLoginSuccess = {
-                    navController.navigate(Screen.MainApp.route) {
+                    val hasFamily = viewModel.uiState.value.currentFamily != null
+                    val destination = if (hasFamily) Screen.MainApp.route else Screen.FamilyOnboarding.route
+                    navController.navigate(destination) {
                         popUpTo(Screen.Login.route) { inclusive = true }
                     }
                 },

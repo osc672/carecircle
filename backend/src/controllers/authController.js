@@ -26,18 +26,22 @@ async function register(req, res) {
       senior_mode_enabled = false
     } = req.body;
 
-    if (!full_name || !email || !phone_number || !password) {
-      return error(res, 'Full name, email, phone number, and password are required', 400);
+    const trimmedPhone = phone_number ? String(phone_number).trim() : '';
+    const phoneDigits = trimmedPhone.replace(/\D/g, '');
+    const userEmail = (email && String(email).trim()) ? String(email).trim().toLowerCase() : `user_${phoneDigits || Date.now()}@carecircle.app`;
+
+    if (!full_name || (!trimmedPhone && !email) || !password) {
+      return error(res, 'Full name, phone or email, and password are required', 400);
     }
 
     // Check duplicate email or phone
     const existing = await query(
       'SELECT id, email, phone_number FROM users WHERE email = ? OR phone_number = ?',
-      [email, phone_number]
+      [userEmail, trimmedPhone]
     );
 
     if (existing.length > 0) {
-      if (existing.some(u => u.email === email)) {
+      if (existing.some(u => u.email === userEmail)) {
         return error(res, 'An account with this email already exists', 409);
       }
       return error(res, 'An account with this phone number already exists', 409);
@@ -46,6 +50,7 @@ async function register(req, res) {
     const salt = await bcrypt.genSalt(10);
     const password_hash = await bcrypt.hash(password, salt);
     const userId = uuidv4();
+    const isSenior = Boolean(senior_mode_enabled || role === 'senior');
 
     await query(
       `INSERT INTO users (
@@ -56,8 +61,8 @@ async function register(req, res) {
       [
         userId,
         full_name,
-        email,
-        phone_number,
+        userEmail,
+        trimmedPhone || `+91${phoneDigits}`,
         password_hash,
         role,
         date_of_birth || null,
@@ -65,7 +70,7 @@ async function register(req, res) {
         blood_group || null,
         preferred_language,
         timezone,
-        senior_mode_enabled || role === 'senior'
+        isSenior
       ]
     );
 
@@ -84,11 +89,11 @@ async function register(req, res) {
       user: {
         id: userId,
         full_name,
-        email,
-        phone_number,
+        email: userEmail,
+        phone_number: trimmedPhone || `+91${phoneDigits}`,
         role,
         preferred_language,
-        senior_mode_enabled: senior_mode_enabled || role === 'senior'
+        senior_mode_enabled: isSenior
       },
       tokens: {
         accessToken,
@@ -112,10 +117,21 @@ async function login(req, res) {
       return error(res, 'Login ID (email/phone) and password are required', 400);
     }
 
-    const users = await query(
+    const trimmedId = String(login_id).trim();
+    const phoneDigits = trimmedId.replace(/\D/g, '');
+
+    let users = await query(
       `SELECT * FROM users WHERE email = ? OR phone_number = ?`,
-      [login_id, login_id]
+      [trimmedId.toLowerCase(), trimmedId]
     );
+
+    if (users.length === 0 && phoneDigits.length >= 7) {
+      // Suffix match for 10-digit mobile number
+      users = await query(
+        `SELECT * FROM users WHERE phone_number LIKE ? OR REPLACE(REPLACE(phone_number, '+', ''), ' ', '') LIKE ?`,
+        [`%${phoneDigits.slice(-10)}%`, `%${phoneDigits.slice(-10)}%`]
+      );
+    }
 
     if (users.length === 0) {
       return error(res, 'Invalid credentials', 401);
@@ -143,7 +159,7 @@ async function login(req, res) {
 
     // Fetch primary family circle if exists
     const families = await query(
-      `SELECT fc.id, fc.name, fm.role AS family_role, fm.is_primary_elderly
+      `SELECT fc.id, fc.name, fc.invite_code, fm.role AS family_role, fm.is_primary_elderly
        FROM family_members fm
        JOIN family_circles fc ON fc.id = fm.family_id
        WHERE fm.user_id = ? AND fm.status = 'active'
@@ -152,10 +168,24 @@ async function login(req, res) {
     );
 
     delete user.password_hash;
+    user.senior_mode_enabled = Boolean(user.senior_mode_enabled == 1 || user.senior_mode_enabled === true || user.role === 'senior');
+    user.is_active = Boolean(user.is_active);
+    user.is_verified = Boolean(user.is_verified);
+
+    let familyData = null;
+    if (families.length > 0) {
+      familyData = {
+        id: families[0].id,
+        name: families[0].name,
+        invite_code: families[0].invite_code,
+        family_role: families[0].family_role,
+        is_primary_elderly: Boolean(families[0].is_primary_elderly)
+      };
+    }
 
     return success(res, {
       user,
-      family: families.length > 0 ? families[0] : null,
+      family: familyData,
       tokens: {
         accessToken,
         refreshToken
@@ -203,6 +233,9 @@ async function refreshToken(req, res) {
 async function getProfile(req, res) {
   try {
     const user = req.user;
+    user.senior_mode_enabled = Boolean(user.senior_mode_enabled == 1 || user.senior_mode_enabled === true || user.role === 'senior');
+    user.is_active = Boolean(user.is_active);
+
     // Also fetch user's family circles
     const families = await query(
       `SELECT fc.id, fc.name, fc.invite_code, fc.avatar_url, fm.role AS member_role, fm.relationship

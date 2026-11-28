@@ -229,239 +229,341 @@ export default function App() {
         <main className="flex-1 overflow-y-auto p-8">
           {activeTab === 'simulator' && (
             <div className="flex flex-col lg:flex-row items-start justify-center gap-10">
-              {/* Phone Device Mockup Frame */}
-              <div className="w-[380px] h-[780px] bg-slate-900 rounded-[48px] p-4 shadow-2xl border-4 border-slate-800 shrink-0 relative flex flex-col">
-                {/* Dynamic Island / Notch */}
-                <div className="absolute top-6 left-1/2 -translate-x-1/2 w-28 h-4 bg-black rounded-full z-20"></div>
+              {/* Phone Simulator Container */}
+              <div className="flex flex-col items-center">
+                {/* 3-Role Quick Selector */}
+                <div className="flex items-center gap-2 mb-4 bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200">
+                  <button 
+                    onClick={() => setSimMode('senior')}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${simMode === 'senior' ? 'bg-purple-700 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}`}
+                  >
+                    <span>👵</span> Senior Mode
+                  </button>
+                  <button 
+                    onClick={() => setSimMode('caregiver')}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${simMode === 'caregiver' ? 'bg-teal-600 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}`}
+                  >
+                    <span>🩺</span> Caregiver Station
+                  </button>
+                  <button 
+                    onClick={() => setSimMode('family')}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${simMode === 'family' ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}`}
+                  >
+                    <span>👨‍👩‍👦</span> Family Hub (Rahul)
+                  </button>
+                </div>
 
-                {/* Inner Screen */}
-                <div className="flex-1 bg-[#FAF7FD] rounded-[36px] overflow-hidden flex flex-col relative">
-                  {/* Status Bar */}
-                  <div className="h-8 bg-purple-700 text-white flex items-center justify-between px-6 pt-2 text-[11px] font-bold z-10 shrink-0">
-                    <span>9:41</span>
-                    <div className="flex items-center gap-1.5">
-                      <span>5G</span>
-                      <span>100%</span>
-                    </div>
-                  </div>
+                {/* Phone Device Mockup Frame */}
+                <div className="w-[380px] h-[780px] bg-slate-900 rounded-[48px] p-4 shadow-2xl border-4 border-slate-800 shrink-0 relative flex flex-col">
+                  {/* Dynamic Island / Notch */}
+                  <div className="absolute top-6 left-1/2 -translate-x-1/2 w-28 h-4 bg-black rounded-full z-20"></div>
 
-                  {/* App Screen Content */}
-                  <div className="flex-1 overflow-y-auto flex flex-col">
-                    {simMode === 'senior' ? (
-                      /* Senior Citizen Screen */
-                      <div className="flex-1 flex flex-col">
-                        {/* Header */}
-                        <div className="bg-purple-700 text-white p-5 pb-6">
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <h3 className="font-extrabold text-lg leading-tight">
-                                {isTelugu ? "నమస్కారం, లక్ష్మి గారు" : "Hello, Lakshmi Devi"}
-                              </h3>
-                              <p className="text-xs text-purple-200 font-medium">
-                                {isTelugu ? "కేర్ సర్కిల్ సీనియర్" : "CareCircle Senior Mode"}
-                              </p>
-                            </div>
-                            <button 
-                              onClick={() => setIsTelugu(!isTelugu)}
-                              className="px-3 py-1 bg-white/20 hover:bg-white/30 rounded-xl text-xs font-bold text-white transition-all flex items-center gap-1 border border-white/20"
-                            >
-                              <Globe size={12} />
-                              {isTelugu ? "English" : "తెలుగు"}
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Content */}
-                        <div className="p-4 space-y-4 flex-1">
-                          {/* 1. EMERGENCY SOS BUTTON */}
-                          <div className="relative">
-                            {sosCountdown !== null ? (
-                              <div className="bg-red-600 text-white p-5 rounded-2xl text-center shadow-lg animate-pulse flex flex-col items-center">
-                                <p className="text-xs font-bold uppercase tracking-wider">Sending Alert In</p>
-                                <span className="text-5xl font-black my-1">{sosCountdown}</span>
-                                <button 
-                                  onClick={cancelSos}
-                                  className="mt-1 px-5 py-1.5 bg-white text-red-600 font-bold rounded-lg text-xs shadow"
-                                >
-                                  CANCEL SOS
-                                </button>
-                              </div>
-                            ) : isSosActive ? (
-                              <div className="bg-red-100 border-2 border-red-500 text-red-900 p-4 rounded-2xl shadow-sm text-center">
-                                <AlertTriangle className="mx-auto text-red-600 mb-1" size={24} />
-                                <p className="font-bold text-sm">Emergency Alert Active!</p>
-                                <p className="text-[11px] text-red-700 mt-0.5">Family members & Rahul notified with your GPS location.</p>
-                                <button 
-                                  onClick={() => setIsSosActive(false)}
-                                  className="mt-2.5 px-4 py-1 bg-red-600 text-white font-bold rounded-lg text-xs"
-                                >
-                                  Mark as Safe
-                                </button>
-                              </div>
-                            ) : (
-                              <button 
-                                onClick={triggerSos}
-                                className="w-full bg-red-600 hover:bg-red-700 text-white p-4 rounded-2xl shadow-md flex items-center justify-center gap-3 transition-transform active:scale-95"
-                              >
-                                <AlertTriangle size={26} className="text-white animate-bounce" />
-                                <span className="text-lg font-black tracking-wide">
-                                  {isTelugu ? "అత్యవసర సహాయం (SOS)" : "EMERGENCY SOS"}
-                                </span>
-                              </button>
-                            )}
-                          </div>
-
-                          {/* 2. DAILY SAFETY CHECKIN */}
-                          <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-                            <h4 className="font-bold text-slate-800 text-sm mb-3">
-                              {isTelugu ? "ఈరోజు మీ ఆరోగ్యం ఎలా ఉంది?" : "How are you feeling today?"}
-                            </h4>
-                            <div className="grid grid-cols-3 gap-2">
-                              <button 
-                                onClick={() => setCheckinStatus('good')}
-                                className={`py-3 px-1 rounded-xl text-xs font-bold transition-all text-center ${checkinStatus === 'good' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-700'}`}
-                              >
-                                {isTelugu ? "బాగున్నాను 😊" : "Good 😊"}
-                              </button>
-                              <button 
-                                onClick={() => setCheckinStatus('unwell')}
-                                className={`py-3 px-1 rounded-xl text-xs font-bold transition-all text-center ${checkinStatus === 'unwell' ? 'bg-amber-500 text-white shadow-sm' : 'bg-amber-50 text-amber-700'}`}
-                              >
-                                {isTelugu ? "బాగాలేదు 🤒" : "Unwell 🤒"}
-                              </button>
-                              <button 
-                                onClick={() => setCheckinStatus('need_help')}
-                                className={`py-3 px-1 rounded-xl text-xs font-bold transition-all text-center ${checkinStatus === 'need_help' ? 'bg-red-600 text-white shadow-sm' : 'bg-red-50 text-red-700'}`}
-                              >
-                                {isTelugu ? "సహాయం 🚨" : "Need Help 🚨"}
-                              </button>
-                            </div>
-                          </div>
-
-                          {/* 3. TODAY'S MEDICINES */}
-                          <div>
-                            <h4 className="font-bold text-slate-800 text-sm mb-2.5">
-                              {isTelugu ? "ఈరోజు మందులు" : "Today's Medicines"}
-                            </h4>
-                            <div className="space-y-2.5">
-                              {simMedicines.map((med) => (
-                                <div key={med.id} className="bg-white p-3.5 rounded-xl border border-slate-100 shadow-sm flex items-center justify-between">
-                                  <div>
-                                    <p className="font-bold text-slate-800 text-sm">{med.name}</p>
-                                    <p className="text-[11px] text-slate-500">{med.dose} • {med.time} ({med.timing})</p>
-                                  </div>
-                                  {med.status === 'taken' ? (
-                                    <span className="flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg text-xs font-bold">
-                                      <CheckCircle size={14} />
-                                      {isTelugu ? "వేసుకున్నారు" : "Taken"}
-                                    </span>
-                                  ) : (
-                                    <button 
-                                      onClick={() => confirmMedicineTaken(med.id)}
-                                      className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs transition-transform active:scale-95"
-                                    >
-                                      {isTelugu ? "వేసుకున్నాను" : "Take"}
-                                    </button>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-
-                          {/* Switch to Grandson Mode */}
-                          <button 
-                            onClick={() => setSimMode('family')}
-                            className="w-full py-2.5 text-xs text-purple-700 font-bold border border-purple-200 rounded-xl hover:bg-purple-50 transition-colors"
-                          >
-                            Switch to Grandson (Rahul's) Dashboard →
-                          </button>
-                        </div>
+                  {/* Inner Screen */}
+                  <div className="flex-1 bg-[#FAF7FD] rounded-[36px] overflow-hidden flex flex-col relative">
+                    {/* Status Bar */}
+                    <div className={`h-8 ${simMode === 'caregiver' ? 'bg-teal-700' : 'bg-purple-700'} text-white flex items-center justify-between px-6 pt-2 text-[11px] font-bold z-10 shrink-0 transition-colors`}>
+                      <span>9:41</span>
+                      <div className="flex items-center gap-1.5">
+                        <span>5G</span>
+                        <span>100%</span>
                       </div>
-                    ) : (
-                      /* Family Member (Rahul) Screen */
-                      <div className="flex-1 flex flex-col">
-                        <div className="bg-purple-700 text-white p-5 pb-6">
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <h3 className="font-extrabold text-lg leading-tight">Sharma Parivar</h3>
-                              <p className="text-xs text-purple-200 font-medium">Rahul Sharma (Grandson)</p>
-                            </div>
-                            <button 
-                              onClick={() => setSimMode('senior')}
-                              className="px-3 py-1 bg-white/20 hover:bg-white/30 rounded-xl text-xs font-bold text-white transition-all border border-white/20"
-                            >
-                              ← Senior Mode
-                            </button>
-                          </div>
-                        </div>
+                    </div>
 
-                        <div className="p-4 space-y-4 flex-1">
-                          {/* Grandmother Profile Card */}
-                          <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                              <span className="text-3xl">👵</span>
+                    {/* App Screen Content */}
+                    <div className="flex-1 overflow-y-auto flex flex-col">
+                      {simMode === 'senior' ? (
+                        /* Senior Citizen Screen */
+                        <div className="flex-1 flex flex-col">
+                          {/* Header */}
+                          <div className="bg-purple-700 text-white p-5 pb-6">
+                            <div className="flex items-center justify-between">
                               <div>
-                                <h4 className="font-bold text-slate-800 text-sm">Lakshmi Devi Sharma</h4>
-                                <p className="text-[11px] text-slate-500">Grandmother • Blood Group B+</p>
+                                <h3 className="font-extrabold text-lg leading-tight">
+                                  {isTelugu ? "నమస్కారం, లక్ష్మి గారు" : "Hello, Lakshmi Devi"}
+                                </h3>
+                                <p className="text-xs text-purple-200 font-medium">
+                                  {isTelugu ? "కేర్ సర్కిల్ సీనియర్" : "CareCircle Senior Mode"}
+                                </p>
+                              </div>
+                              <button 
+                                onClick={() => setIsTelugu(!isTelugu)}
+                                className="px-3 py-1 bg-white/20 hover:bg-white/30 rounded-xl text-xs font-bold text-white transition-all flex items-center gap-1 border border-white/20"
+                              >
+                                <Globe size={12} />
+                                {isTelugu ? "English" : "తెలుగు"}
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Content */}
+                          <div className="p-4 space-y-4 flex-1">
+                            {/* 1. EMERGENCY SOS BUTTON */}
+                            <div className="relative">
+                              {sosCountdown !== null ? (
+                                <div className="bg-red-600 text-white p-5 rounded-2xl text-center shadow-lg animate-pulse flex flex-col items-center">
+                                  <p className="text-xs font-bold uppercase tracking-wider">Sending Alert In</p>
+                                  <span className="text-5xl font-black my-1">{sosCountdown}</span>
+                                  <button 
+                                    onClick={cancelSos}
+                                    className="mt-1 px-5 py-1.5 bg-white text-red-600 font-bold rounded-lg text-xs shadow"
+                                  >
+                                    CANCEL SOS
+                                  </button>
+                                </div>
+                              ) : isSosActive ? (
+                                <div className="bg-red-100 border-2 border-red-500 text-red-900 p-4 rounded-2xl shadow-sm text-center">
+                                  <AlertTriangle className="mx-auto text-red-600 mb-1" size={24} />
+                                  <p className="font-bold text-sm">Emergency Alert Active!</p>
+                                  <p className="text-[11px] text-red-700 mt-0.5">Family members & Rahul notified with your GPS location.</p>
+                                  <button 
+                                    onClick={() => setIsSosActive(false)}
+                                    className="mt-2.5 px-4 py-1 bg-red-600 text-white font-bold rounded-lg text-xs"
+                                  >
+                                    Mark as Safe
+                                  </button>
+                                </div>
+                              ) : (
+                                <button 
+                                  onClick={triggerSos}
+                                  className="w-full bg-red-600 hover:bg-red-700 text-white p-4 rounded-2xl shadow-md flex items-center justify-center gap-3 transition-transform active:scale-95"
+                                >
+                                  <AlertTriangle size={26} className="text-white animate-bounce" />
+                                  <span className="text-lg font-black tracking-wide">
+                                    {isTelugu ? "అత్యవసర సహాయం (SOS)" : "EMERGENCY SOS"}
+                                  </span>
+                                </button>
+                              )}
+                            </div>
+
+                            {/* 2. DAILY SAFETY CHECKIN */}
+                            <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                              <h4 className="font-bold text-slate-800 text-sm mb-3">
+                                {isTelugu ? "ఈరోజు మీ ఆరోగ్యం ఎలా ఉంది?" : "How are you feeling today?"}
+                              </h4>
+                              <div className="grid grid-cols-3 gap-2">
+                                <button 
+                                  onClick={() => setCheckinStatus('good')}
+                                  className={`py-3 px-1 rounded-xl text-xs font-bold transition-all text-center ${checkinStatus === 'good' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-700'}`}
+                                >
+                                  {isTelugu ? "బాగున్నాను 😊" : "Good 😊"}
+                                </button>
+                                <button 
+                                  onClick={() => setCheckinStatus('unwell')}
+                                  className={`py-3 px-1 rounded-xl text-xs font-bold transition-all text-center ${checkinStatus === 'unwell' ? 'bg-amber-500 text-white shadow-sm' : 'bg-amber-50 text-amber-700'}`}
+                                >
+                                  {isTelugu ? "బాగాలేదు 🤒" : "Unwell 🤒"}
+                                </button>
+                                <button 
+                                  onClick={() => setCheckinStatus('need_help')}
+                                  className={`py-3 px-1 rounded-xl text-xs font-bold transition-all text-center ${checkinStatus === 'need_help' ? 'bg-red-600 text-white shadow-sm' : 'bg-red-50 text-red-700'}`}
+                                >
+                                  {isTelugu ? "సహాయం 🚨" : "Need Help 🚨"}
+                                </button>
                               </div>
                             </div>
-                            <span className="text-[11px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full">
-                              Checked-in 😊
-                            </span>
+
+                            {/* 3. TODAY'S MEDICINES */}
+                            <div>
+                              <h4 className="font-bold text-slate-800 text-sm mb-2.5">
+                                {isTelugu ? "ఈరోజు మందులు" : "Today's Medicines"}
+                              </h4>
+                              <div className="space-y-2.5">
+                                {simMedicines.map((med) => (
+                                  <div key={med.id} className="bg-white p-3.5 rounded-xl border border-slate-100 shadow-sm flex items-center justify-between">
+                                    <div>
+                                      <p className="font-bold text-slate-800 text-sm">{med.name}</p>
+                                      <p className="text-[11px] text-slate-500">{med.dose} • {med.time} ({med.timing})</p>
+                                    </div>
+                                    {med.status === 'taken' ? (
+                                      <span className="flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg text-xs font-bold">
+                                        <CheckCircle size={14} />
+                                        {isTelugu ? "వేసుకున్నారు" : "Taken"}
+                                      </span>
+                                    ) : (
+                                      <button 
+                                        onClick={() => confirmMedicineTaken(med.id)}
+                                        className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs transition-transform active:scale-95"
+                                      >
+                                        {isTelugu ? "వేసుకున్నాను" : "Take"}
+                                      </button>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ) : simMode === 'caregiver' ? (
+                        /* Caregiver Clinical Duty Station Screen */
+                        <div className="flex-1 flex flex-col">
+                          <div className="bg-teal-700 text-white p-5 pb-6">
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <h3 className="font-extrabold text-lg leading-tight">Clinical Duty Station</h3>
+                                <p className="text-xs text-teal-200 font-medium">Anitha Reddy • Staff Nurse (Shift Active)</p>
+                              </div>
+                              <span className="px-2.5 py-1 bg-white/20 rounded-lg text-[11px] font-bold">
+                                Shift: Day
+                              </span>
+                            </div>
                           </div>
 
-                          {/* Vitals Summary */}
-                          <div className="grid grid-cols-2 gap-2.5">
-                            <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
-                              <p className="text-[11px] text-slate-500 font-medium">Blood Pressure</p>
-                              <p className="text-lg font-extrabold text-blue-600 mt-0.5">128/82 <span className="text-xs font-normal text-slate-400">mmHg</span></p>
-                              <p className="text-[10px] text-emerald-600 font-bold mt-0.5">Normal resting</p>
-                            </div>
-                            <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
-                              <p className="text-[11px] text-slate-500 font-medium">Fasting Sugar</p>
-                              <p className="text-lg font-extrabold text-purple-600 mt-0.5">112 <span className="text-xs font-normal text-slate-400">mg/dL</span></p>
-                              <p className="text-[10px] text-emerald-600 font-bold mt-0.5">In control</p>
-                            </div>
-                          </div>
-
-                          {/* Medicine Schedule Tracker */}
-                          <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-                            <div className="flex items-center justify-between mb-3">
-                              <h4 className="font-bold text-slate-800 text-sm">Today's Medicine Schedule</h4>
-                              <span className="text-xs text-emerald-600 font-bold">
-                                {simMedicines.filter(m => m.status === 'taken').length === simMedicines.length 
-                                  ? 'All 4 Taken ✅' 
-                                  : `${simMedicines.filter(m => m.status === 'taken').length} of ${simMedicines.length} Taken`}
+                          <div className="p-4 space-y-4 flex-1">
+                            {/* Assigned Patient Bed */}
+                            <div className="bg-white rounded-2xl p-4 shadow-sm border border-teal-100 flex items-center justify-between">
+                              <div className="flex items-center gap-3">
+                                <span className="text-3xl">👵</span>
+                                <div>
+                                  <h4 className="font-bold text-slate-800 text-sm">Lakshmi Sharma (Bed 1)</h4>
+                                  <p className="text-[11px] text-slate-500">82 yrs • Post-stroke care • Dr. Rao</p>
+                                </div>
+                              </div>
+                              <span className="text-[10px] bg-teal-50 text-teal-700 font-bold px-2 py-0.5 rounded-full border border-teal-200">
+                                Primary Patient
                               </span>
                             </div>
 
-                            <div className="space-y-2">
-                              {simMedicines.map(m => (
-                                <div key={m.id} className="flex items-center justify-between text-xs py-1 border-b border-slate-50 last:border-0">
-                                  <div>
-                                    <span className="font-semibold text-slate-800">{m.name}</span>
-                                    <span className="text-slate-400 block text-[10px]">{m.time}</span>
-                                  </div>
-                                  <span className={`px-2 py-0.5 rounded font-bold ${m.status === 'taken' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
-                                    {m.status === 'taken' ? 'Taken ✅' : 'Pending ⏳'}
-                                  </span>
+                            {/* Vitals Check Station */}
+                            <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                              <div className="flex items-center justify-between mb-2">
+                                <h4 className="font-bold text-slate-800 text-xs">Vitals Monitoring Station</h4>
+                                <span className="text-[10px] text-teal-600 font-bold">Logged 20m ago</span>
+                              </div>
+                              <div className="grid grid-cols-3 gap-2 text-center">
+                                <div className="bg-slate-50 p-2 rounded-xl">
+                                  <p className="text-[10px] text-slate-500">BP</p>
+                                  <p className="text-sm font-extrabold text-slate-800">128/82</p>
                                 </div>
-                              ))}
+                                <div className="bg-slate-50 p-2 rounded-xl">
+                                  <p className="text-[10px] text-slate-500">Sugar</p>
+                                  <p className="text-sm font-extrabold text-slate-800">112</p>
+                                </div>
+                                <div className="bg-slate-50 p-2 rounded-xl">
+                                  <p className="text-[10px] text-slate-500">Heart Rate</p>
+                                  <p className="text-sm font-extrabold text-slate-800">74 bpm</p>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Shift Administration Checklist */}
+                            <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                              <h4 className="font-bold text-slate-800 text-xs mb-3">Administer Scheduled Doses</h4>
+                              <div className="space-y-2">
+                                {simMedicines.map(m => (
+                                  <div key={m.id} className="flex items-center justify-between text-xs py-1 border-b border-slate-50 last:border-0">
+                                    <div>
+                                      <p className="font-bold text-slate-800">{m.name}</p>
+                                      <p className="text-[10px] text-slate-400">{m.time} • {m.timing}</p>
+                                    </div>
+                                    {m.status === 'taken' ? (
+                                      <span className="text-teal-700 bg-teal-50 px-2 py-0.5 rounded text-[11px] font-bold">
+                                        Given ✅
+                                      </span>
+                                    ) : (
+                                      <button 
+                                        onClick={() => confirmMedicineTaken(m.id)}
+                                        className="bg-teal-600 hover:bg-teal-700 text-white px-2.5 py-1 rounded text-[11px] font-bold active:scale-95"
+                                      >
+                                        Give Dose
+                                      </button>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Shift Handover Note */}
+                            <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                              <h4 className="font-bold text-slate-800 text-xs mb-1.5">Shift Handover Notes</h4>
+                              <p className="text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                "Patient walked 15 mins with walker in morning. Vitals stable. Evening insulin scheduled at 08:30 PM."
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        /* Family Member (Rahul) Screen */
+                        <div className="flex-1 flex flex-col">
+                          <div className="bg-purple-700 text-white p-5 pb-6">
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <h3 className="font-extrabold text-lg leading-tight">Sharma Parivar Hub</h3>
+                                <p className="text-xs text-purple-200 font-medium">Rahul Sharma (Family Member)</p>
+                              </div>
+                              <span className="px-2.5 py-1 bg-white/20 rounded-xl text-xs font-bold text-white border border-white/20">
+                                Code: SHAR26
+                              </span>
                             </div>
                           </div>
 
-                          {/* Doctor Consultation */}
-                          <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-between">
-                            <div>
-                              <p className="text-[11px] text-purple-700 font-bold uppercase tracking-wider">Next Appointment</p>
-                              <h5 className="font-bold text-slate-800 text-sm">Dr. K. S. Rao (Cardiology)</h5>
-                              <p className="text-[11px] text-slate-500">Apollo Hospitals • in 4 days</p>
+                          <div className="p-4 space-y-4 flex-1">
+                            {/* Grandmother Profile Card */}
+                            <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-between">
+                              <div className="flex items-center gap-3">
+                                <span className="text-3xl">👵</span>
+                                <div>
+                                  <h4 className="font-bold text-slate-800 text-sm">Lakshmi Devi Sharma</h4>
+                                  <p className="text-[11px] text-slate-500">Grandmother • Blood Group B+</p>
+                                </div>
+                              </div>
+                              <span className="text-[11px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full">
+                                Checked-in 😊
+                              </span>
                             </div>
-                            <Calendar size={22} className="text-purple-600" />
+
+                            {/* Vitals Summary */}
+                            <div className="grid grid-cols-2 gap-2.5">
+                              <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                                <p className="text-[11px] text-slate-500 font-medium">Blood Pressure</p>
+                                <p className="text-lg font-extrabold text-blue-600 mt-0.5">128/82 <span className="text-xs font-normal text-slate-400">mmHg</span></p>
+                                <p className="text-[10px] text-emerald-600 font-bold mt-0.5">Normal resting</p>
+                              </div>
+                              <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                                <p className="text-[11px] text-slate-500 font-medium">Fasting Sugar</p>
+                                <p className="text-lg font-extrabold text-purple-600 mt-0.5">112 <span className="text-xs font-normal text-slate-400">mg/dL</span></p>
+                                <p className="text-[10px] text-emerald-600 font-bold mt-0.5">In control</p>
+                              </div>
+                            </div>
+
+                            {/* Medicine Schedule Tracker */}
+                            <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                              <div className="flex items-center justify-between mb-3">
+                                <h4 className="font-bold text-slate-800 text-sm">Today's Medicine Schedule</h4>
+                                <span className="text-xs text-emerald-600 font-bold">
+                                  {simMedicines.filter(m => m.status === 'taken').length === simMedicines.length 
+                                    ? 'All 4 Taken ✅' 
+                                    : `${simMedicines.filter(m => m.status === 'taken').length} of ${simMedicines.length} Taken`}
+                                </span>
+                              </div>
+
+                              <div className="space-y-2">
+                                {simMedicines.map(m => (
+                                  <div key={m.id} className="flex items-center justify-between text-xs py-1 border-b border-slate-50 last:border-0">
+                                    <div>
+                                      <span className="font-semibold text-slate-800">{m.name}</span>
+                                      <span className="text-slate-400 block text-[10px]">{m.time}</span>
+                                    </div>
+                                    <span className={`px-2 py-0.5 rounded font-bold ${m.status === 'taken' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+                                      {m.status === 'taken' ? 'Taken ✅' : 'Pending ⏳'}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Doctor Consultation */}
+                            <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-between">
+                              <div>
+                                <p className="text-[11px] text-purple-700 font-bold uppercase tracking-wider">Next Appointment</p>
+                                <h5 className="font-bold text-slate-800 text-sm">Dr. K. S. Rao (Cardiology)</h5>
+                                <p className="text-[11px] text-slate-500">Apollo Hospitals • in 4 days</p>
+                              </div>
+                              <Calendar size={22} className="text-purple-600" />
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -474,30 +576,43 @@ export default function App() {
                     Live Android App Simulation
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                    Since Android Studio is not installed locally, this simulator lets you test every user journey—connected directly to your XAMPP MySQL database.
+                    Test all 3 distinct user journeys right in your browser connected to your local MySQL backend:
                   </p>
 
                   <div className="space-y-3 text-xs">
-                    <div className="p-3 bg-purple-50 rounded-xl border border-purple-100">
-                      <span className="font-bold text-purple-900 block mb-0.5">1. Test Senior Citizen Mode (Grandmother)</span>
-                      <p className="text-purple-700">Notice the large readable buttons. Click the <strong>English / తెలుగు</strong> toggle to see instantaneous Telugu localization.</p>
+                    <div 
+                      onClick={() => setSimMode('senior')}
+                      className={`p-3 rounded-xl border cursor-pointer transition-all ${simMode === 'senior' ? 'bg-purple-50 border-purple-300 ring-2 ring-purple-500/20' : 'bg-slate-50 border-slate-100 hover:bg-slate-100'}`}
+                    >
+                      <span className="font-bold text-purple-900 block mb-0.5">👵 1. Senior Citizen Mode (Grandmother)</span>
+                      <p className="text-purple-700">Notice large accessible touch targets, English/Telugu toggle, 1-tap SOS, and emotion check-in.</p>
                     </div>
 
-                    <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-100">
-                      <span className="font-bold text-emerald-900 block mb-0.5">2. Test One-Tap Medicine Confirmation</span>
-                      <p className="text-emerald-700">Click <strong>"వేసుకున్నాను" (Take)</strong> next to Metformin. The medicine instantly updates to Taken.</p>
+                    <div 
+                      onClick={() => setSimMode('caregiver')}
+                      className={`p-3 rounded-xl border cursor-pointer transition-all ${simMode === 'caregiver' ? 'bg-teal-50 border-teal-300 ring-2 ring-teal-500/20' : 'bg-slate-50 border-slate-100 hover:bg-slate-100'}`}
+                    >
+                      <span className="font-bold text-teal-900 block mb-0.5">🩺 2. Caregiver Clinical Duty Station</span>
+                      <p className="text-teal-700">Clinical teal theme, assigned patient bed roster (Lakshmi Sharma, Bed 1), dose giving checklist, vitals, and handover notes.</p>
                     </div>
 
-                    <div className="p-3 bg-red-50 rounded-xl border border-red-100">
-                      <span className="font-bold text-red-900 block mb-0.5">3. Test Emergency SOS Countdown</span>
-                      <p className="text-red-700">Click the red <strong>EMERGENCY SOS</strong> button to see the 5-second safety countdown and cancel button.</p>
-                    </div>
-
-                    <div className="p-3 bg-blue-50 rounded-xl border border-blue-100">
-                      <span className="font-bold text-blue-900 block mb-0.5">4. Test Grandson's Family Dashboard</span>
-                      <p className="text-blue-700">Click <strong>"Switch to Grandson's Dashboard"</strong> to view Grandmother's live vitals, adherence, and appointments.</p>
+                    <div 
+                      onClick={() => setSimMode('family')}
+                      className={`p-3 rounded-xl border cursor-pointer transition-all ${simMode === 'family' ? 'bg-indigo-50 border-indigo-300 ring-2 ring-indigo-500/20' : 'bg-slate-50 border-slate-100 hover:bg-slate-100'}`}
+                    >
+                      <span className="font-bold text-indigo-900 block mb-0.5">👨‍👩‍👦 3. Family Parivar Hub (Rahul)</span>
+                      <p className="text-indigo-700">Grandmother's status, adherence tracker, next doctor appointments, and family invite code pill.</p>
                     </div>
                   </div>
+                </div>
+
+                <div className="bg-purple-50 rounded-2xl p-5 border border-purple-100 text-xs text-purple-800">
+                  <p className="font-bold mb-1 flex items-center gap-1.5">
+                    <Shield size={16} /> Admin Operations Portal
+                  </p>
+                  <p className="leading-relaxed">
+                    Click the tabs on the left sidebar to access <strong>Dashboard Overview</strong> (system KPIs), <strong>User Management</strong> (8 registered users), and <strong>Caregiver Approvals</strong>.
+                  </p>
                 </div>
               </div>
             </div>

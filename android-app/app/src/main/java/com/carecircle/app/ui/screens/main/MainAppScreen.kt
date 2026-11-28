@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.carecircle.app.ui.screens.caregiver.CaregiverDashboardScreen
 import com.carecircle.app.ui.screens.dashboard.FamilyDashboardScreen
 import com.carecircle.app.ui.screens.emergency.EmergencySosScreen
 import com.carecircle.app.ui.screens.health.HealthVitalsScreen
@@ -30,14 +31,10 @@ fun MainAppScreen(
     val isTe = uiState.isTelugu
     val role = uiState.currentUser?.role ?: "family_member"
 
-    var selectedTab by remember { mutableStateOf(if (role == "senior") 1 else 0) }
+    var selectedTab by remember { mutableStateOf(0) }
 
     LaunchedEffect(uiState.currentUser?.id, uiState.currentUser?.role) {
-        if (uiState.currentUser?.role == "senior") {
-            selectedTab = 1
-        } else {
-            selectedTab = 0
-        }
+        selectedTab = 0
     }
 
     Scaffold(
@@ -46,14 +43,14 @@ fun MainAppScreen(
                 title = {
                     Column {
                         val headerTitle = when (role) {
-                            "senior" -> if (isTe) "లక్ష్మి శర్మ (సీనియర్)" else "Senior Citizen View"
+                            "senior" -> if (isTe) "${uiState.currentUser?.fullName ?: "లక్ష్మి శర్మ"} (సీనియర్)" else "${uiState.currentUser?.fullName ?: "Senior Citizen"} View"
                             "caregiver" -> if (isTe) "నర్సింగ్ డ్యూటీ స్టేషన్" else "Caregiver Station"
-                            else -> uiState.currentFamily?.name ?: "CareCircle Family"
+                            else -> uiState.currentFamily?.name ?: "CareCircle Family Hub"
                         }
                         val roleSubtitle = when (role) {
                             "senior" -> if (isTe) "సీనియర్ మోడ్ యాక్టివ్ • పెద్ద అక్షరాలు" else "Senior Mode Active • Large Text"
-                            "caregiver" -> "Anitha Reddy • Staff Nurse (Shift Active)"
-                            else -> "${uiState.currentUser?.fullName ?: "Rahul"} • Family Member"
+                            "caregiver" -> "${uiState.currentUser?.fullName ?: "Staff Nurse"} • Duty Active"
+                            else -> "${uiState.currentUser?.fullName ?: "Family Member"} • Family Circle"
                         }
                         Text(
                             text = headerTitle,
@@ -98,22 +95,22 @@ fun MainAppScreen(
                 containerColor = Color.White,
                 tonalElevation = 8.dp
             ) {
-                // 1. Home / Care Station
-                val homeLabel = when (role) {
-                    "caregiver" -> if (isTe) "డ్యూటీ" else "Station"
-                    "senior" -> if (isTe) "కుటుంబం" else "Family"
+                // Tab 0
+                val tab0Label = when (role) {
+                    "caregiver" -> if (isTe) "డ్యూటీ స్టేషన్" else "Duty Station"
+                    "senior" -> if (isTe) "నా స్క్రీన్" else "My View"
                     else -> if (isTe) "హోమ్" else "Home"
+                }
+                val tab0Icon = when (role) {
+                    "caregiver" -> Icons.Filled.LocalHospital
+                    "senior" -> Icons.Filled.Person
+                    else -> Icons.Filled.Home
                 }
                 NavigationBarItem(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
-                    icon = {
-                        Icon(
-                            imageVector = if (role == "caregiver") Icons.Filled.LocalHospital else Icons.Filled.Home,
-                            contentDescription = "Home"
-                        )
-                    },
-                    label = { Text(homeLabel, fontSize = 11.sp) },
+                    icon = { Icon(imageVector = tab0Icon, contentDescription = tab0Label) },
+                    label = { Text(tab0Label, fontSize = 11.sp) },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = RoyalPurple,
                         selectedTextColor = RoyalPurple,
@@ -121,13 +118,22 @@ fun MainAppScreen(
                     )
                 )
 
-                // 2. Senior Mode (Accessible View)
-                val seniorLabel = if (role == "senior") (if (isTe) "నా స్క్రీన్" else "My View") else (if (isTe) "సీనియర్" else "Senior")
+                // Tab 1
+                val tab1Label = when (role) {
+                    "caregiver" -> if (isTe) "మందులు" else "Med Admin"
+                    "senior" -> if (isTe) "కుటుంబం" else "Family"
+                    else -> if (isTe) "సీనియర్" else "Senior"
+                }
+                val tab1Icon = when (role) {
+                    "caregiver" -> Icons.Filled.Medication
+                    "senior" -> Icons.Filled.Group
+                    else -> Icons.Filled.Person
+                }
                 NavigationBarItem(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
-                    icon = { Icon(Icons.Filled.Person, contentDescription = "Senior") },
-                    label = { Text(seniorLabel, fontSize = 11.sp) },
+                    icon = { Icon(imageVector = tab1Icon, contentDescription = tab1Label) },
+                    label = { Text(tab1Label, fontSize = 11.sp) },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = RoyalPurple,
                         selectedTextColor = RoyalPurple,
@@ -135,13 +141,20 @@ fun MainAppScreen(
                     )
                 )
 
-                // 3. Medicines
-                val medsLabel = if (role == "caregiver") (if (isTe) "ఇవ్వాల్సిన మందులు" else "Administer") else (if (isTe) "మందులు" else "Meds")
+                // Tab 2
+                val tab2Label = when (role) {
+                    "caregiver" -> if (isTe) "వైటల్స్ లాగ్" else "Vitals Log"
+                    else -> if (isTe) "మందులు" else "Meds"
+                }
+                val tab2Icon = when (role) {
+                    "caregiver" -> Icons.Filled.Favorite
+                    else -> Icons.Filled.Medication
+                }
                 NavigationBarItem(
                     selected = selectedTab == 2,
                     onClick = { selectedTab = 2 },
-                    icon = { Icon(Icons.Filled.Medication, contentDescription = "Medicines") },
-                    label = { Text(medsLabel, fontSize = 11.sp) },
+                    icon = { Icon(imageVector = tab2Icon, contentDescription = tab2Label) },
+                    label = { Text(tab2Label, fontSize = 11.sp) },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = RoyalPurple,
                         selectedTextColor = RoyalPurple,
@@ -149,13 +162,20 @@ fun MainAppScreen(
                     )
                 )
 
-                // 4. Health Vitals
-                val vitalsLabel = if (role == "caregiver") (if (isTe) "వైటల్స్ చెక్" else "Vitals Log") else (if (isTe) "ఆరోగ్యం" else "Vitals")
+                // Tab 3
+                val tab3Label = when (role) {
+                    "caregiver" -> if (isTe) "కుటుంబం" else "Family Hub"
+                    else -> if (isTe) "ఆరోగ్యం" else "Vitals"
+                }
+                val tab3Icon = when (role) {
+                    "caregiver" -> Icons.Filled.Group
+                    else -> Icons.Filled.Favorite
+                }
                 NavigationBarItem(
                     selected = selectedTab == 3,
                     onClick = { selectedTab = 3 },
-                    icon = { Icon(Icons.Filled.Favorite, contentDescription = "Vitals") },
-                    label = { Text(vitalsLabel, fontSize = 11.sp) },
+                    icon = { Icon(imageVector = tab3Icon, contentDescription = tab3Label) },
+                    label = { Text(tab3Label, fontSize = 11.sp) },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = RoyalPurple,
                         selectedTextColor = RoyalPurple,
@@ -163,7 +183,7 @@ fun MainAppScreen(
                     )
                 )
 
-                // 5. Emergency SOS
+                // Tab 4
                 NavigationBarItem(
                     selected = selectedTab == 4,
                     onClick = { selectedTab = 4 },
@@ -183,30 +203,89 @@ fun MainAppScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            when (selectedTab) {
-                0 -> FamilyDashboardScreen(
-                    viewModel = viewModel,
-                    onNavigateToMedicines = { selectedTab = 2 },
-                    onNavigateToEmergency = { selectedTab = 4 },
-                    onNavigateToHealth = { selectedTab = 3 },
-                    onNavigateToSeniorMode = { selectedTab = 1 }
-                )
-                1 -> SeniorDashboardScreen(
-                    viewModel = viewModel,
-                    onNavigateToEmergency = { selectedTab = 4 },
-                    onNavigateToFamilyDashboard = { selectedTab = 0 }
-                )
-                2 -> MedicineScheduleScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = { selectedTab = 0 }
-                )
-                3 -> HealthVitalsScreen(
-                    viewModel = viewModel
-                )
-                4 -> EmergencySosScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = { selectedTab = 0 }
-                )
+            when (role) {
+                "caregiver" -> {
+                    when (selectedTab) {
+                        0 -> CaregiverDashboardScreen(
+                            viewModel = viewModel,
+                            onNavigateToMedicines = { selectedTab = 1 },
+                            onNavigateToVitals = { selectedTab = 2 },
+                            onNavigateToEmergency = { selectedTab = 4 }
+                        )
+                        1 -> MedicineScheduleScreen(
+                            viewModel = viewModel,
+                            onNavigateBack = { selectedTab = 0 }
+                        )
+                        2 -> HealthVitalsScreen(
+                            viewModel = viewModel
+                        )
+                        3 -> FamilyDashboardScreen(
+                            viewModel = viewModel,
+                            onNavigateToMedicines = { selectedTab = 1 },
+                            onNavigateToEmergency = { selectedTab = 4 },
+                            onNavigateToHealth = { selectedTab = 2 },
+                            onNavigateToSeniorMode = { selectedTab = 0 }
+                        )
+                        4 -> EmergencySosScreen(
+                            viewModel = viewModel,
+                            onNavigateBack = { selectedTab = 0 }
+                        )
+                    }
+                }
+                "senior" -> {
+                    when (selectedTab) {
+                        0 -> SeniorDashboardScreen(
+                            viewModel = viewModel,
+                            onNavigateToEmergency = { selectedTab = 4 },
+                            onNavigateToFamilyDashboard = { selectedTab = 1 }
+                        )
+                        1 -> FamilyDashboardScreen(
+                            viewModel = viewModel,
+                            onNavigateToMedicines = { selectedTab = 2 },
+                            onNavigateToEmergency = { selectedTab = 4 },
+                            onNavigateToHealth = { selectedTab = 3 },
+                            onNavigateToSeniorMode = { selectedTab = 0 }
+                        )
+                        2 -> MedicineScheduleScreen(
+                            viewModel = viewModel,
+                            onNavigateBack = { selectedTab = 0 }
+                        )
+                        3 -> HealthVitalsScreen(
+                            viewModel = viewModel
+                        )
+                        4 -> EmergencySosScreen(
+                            viewModel = viewModel,
+                            onNavigateBack = { selectedTab = 0 }
+                        )
+                    }
+                }
+                else -> {
+                    when (selectedTab) {
+                        0 -> FamilyDashboardScreen(
+                            viewModel = viewModel,
+                            onNavigateToMedicines = { selectedTab = 2 },
+                            onNavigateToEmergency = { selectedTab = 4 },
+                            onNavigateToHealth = { selectedTab = 3 },
+                            onNavigateToSeniorMode = { selectedTab = 1 }
+                        )
+                        1 -> SeniorDashboardScreen(
+                            viewModel = viewModel,
+                            onNavigateToEmergency = { selectedTab = 4 },
+                            onNavigateToFamilyDashboard = { selectedTab = 0 }
+                        )
+                        2 -> MedicineScheduleScreen(
+                            viewModel = viewModel,
+                            onNavigateBack = { selectedTab = 0 }
+                        )
+                        3 -> HealthVitalsScreen(
+                            viewModel = viewModel
+                        )
+                        4 -> EmergencySosScreen(
+                            viewModel = viewModel,
+                            onNavigateBack = { selectedTab = 0 }
+                        )
+                    }
+                }
             }
         }
     }

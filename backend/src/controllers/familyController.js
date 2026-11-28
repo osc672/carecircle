@@ -135,9 +135,20 @@ async function getFamilyDetails(req, res) {
       [id]
     );
 
+    const sanitizedMembers = members.map(m => ({
+      ...m,
+      is_primary_elderly: Boolean(m.is_primary_elderly),
+      senior_mode_enabled: Boolean(m.senior_mode_enabled == 1 || m.senior_mode_enabled === true || m.system_role === 'senior'),
+      can_manage_medicines: Boolean(m.can_manage_medicines),
+      can_view_health: Boolean(m.can_view_health),
+      can_manage_appointments: Boolean(m.can_manage_appointments),
+      can_receive_sos: Boolean(m.can_receive_sos),
+      can_manage_finances: Boolean(m.can_manage_finances)
+    }));
+
     return success(res, {
       ...family,
-      members
+      members: sanitizedMembers
     });
   } catch (err) {
     return error(res, 'Failed to retrieve family details', 500, err.message);

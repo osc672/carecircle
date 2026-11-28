@@ -42,8 +42,9 @@ fun SeniorDashboardScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
+                        val displayName = uiState.currentUser?.fullName ?: if (isTe) "లక్ష్మి గారు" else "Lakshmi Devi"
                         Text(
-                            text = if (isTe) "నమస్కారం, లక్ష్మి గారు" else "Hello, Lakshmi Devi",
+                            text = if (isTe) "నమస్కారం, $displayName" else "Hello, $displayName",
                             style = MaterialTheme.typography.titleLarge,
                             color = Color.White,
                             fontWeight = FontWeight.Bold

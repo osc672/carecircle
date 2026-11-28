@@ -47,6 +47,22 @@ object ApiClient {
         .writeTimeout(30, TimeUnit.SECONDS)
         .build()
 
+    private val booleanDeserializer = com.google.gson.JsonDeserializer { json, _, _ ->
+        if (json == null || json.isJsonNull) false
+        else if (json.isJsonPrimitive) {
+            val p = json.asJsonPrimitive
+            if (p.isBoolean) p.asBoolean
+            else if (p.isNumber) p.asInt == 1
+            else p.asString == "1" || p.asString.equals("true", ignoreCase = true)
+        } else false
+    }
+
+    private val customGson = com.google.gson.GsonBuilder()
+        .registerTypeAdapter(Boolean::class.java, booleanDeserializer)
+        .registerTypeAdapter(java.lang.Boolean::class.java, booleanDeserializer)
+        .registerTypeAdapter(Boolean::class.javaPrimitiveType, booleanDeserializer)
+        .create()
+
     private var retrofitInstance: Retrofit? = null
 
     val apiService: CareCircleApiService
@@ -55,7 +71,7 @@ object ApiClient {
                 retrofitInstance = Retrofit.Builder()
                     .baseUrl(baseUrl)
                     .client(okHttpClient)
-                    .addConverterFactory(GsonConverterFactory.create())
+                    .addConverterFactory(GsonConverterFactory.create(customGson))
                     .build()
             }
             return retrofitInstance!!.create(CareCircleApiService::class.java)

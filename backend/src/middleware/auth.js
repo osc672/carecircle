@@ -32,6 +32,9 @@ async function authenticate(req, res, next) {
       return error(res, 'Account has been deactivated. Please contact support.', 403);
     }
 
+    user.senior_mode_enabled = Boolean(user.senior_mode_enabled == 1 || user.senior_mode_enabled === true || user.role === 'senior');
+    user.is_active = Boolean(user.is_active);
+
     req.user = user;
     next();
   } catch (err) {
