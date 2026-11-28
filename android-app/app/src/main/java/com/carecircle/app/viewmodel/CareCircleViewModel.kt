@@ -169,10 +169,6 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
             onComplete()
         }
     }
-            refreshDashboard()
-            onComplete()
-        }
-    }
 
     fun register(
         fullName: String,
