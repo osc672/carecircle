@@ -22,7 +22,7 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("../keystore.jks")
+            storeFile = rootProject.file("keystore.jks")
             storePassword = "carecircle123"
             keyAlias = "carecircle"
             keyPassword = "carecircle123"
