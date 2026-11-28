@@ -126,6 +126,23 @@ fun FamilyDashboardScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
+                        val currentRole = uiState.currentUser?.role ?: "family_member"
+                        val cardTitle = when (currentRole) {
+                            "caregiver" -> "Assigned Patient: Lakshmi Sharma"
+                            "senior" -> if (uiState.isTelugu) "లక్ష్మి దేవి శర్మ (నా ప్రొఫైల్)" else "Lakshmi Devi Sharma (My Profile)"
+                            else -> "Lakshmi Devi Sharma"
+                        }
+                        val cardSubtitle = when (currentRole) {
+                            "caregiver" -> "Primary Care • Bed 1 • Blood Group B+"
+                            "senior" -> if (uiState.isTelugu) "రక్తపోటు స్థిరంగా ఉంది • రక్త గ్రూప్ B+" else "Vitals Stable • Blood Group B+"
+                            else -> "Grandmother • Blood Group B+"
+                        }
+                        val badgeText = when (currentRole) {
+                            "caregiver" -> "Active Patient 🩺"
+                            "senior" -> if (uiState.isTelugu) "సురక్షితం 😊" else "Safe & Well 😊"
+                            else -> "Checked-in 😊"
+                        }
+
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 modifier = Modifier
@@ -140,22 +157,6 @@ fun FamilyDashboardScreen(
                                 )
                             }
                             Spacer(modifier = Modifier.width(12.dp))
-                            val currentRole = uiState.currentUser?.role ?: "family_member"
-                            val cardTitle = when (currentRole) {
-                                "caregiver" -> "Assigned Patient: Lakshmi Sharma"
-                                "senior" -> if (uiState.isTelugu) "లక్ష్మి దేవి శర్మ (నా ప్రొఫైల్)" else "Lakshmi Devi Sharma (My Profile)"
-                                else -> "Lakshmi Devi Sharma"
-                            }
-                            val cardSubtitle = when (currentRole) {
-                                "caregiver" -> "Primary Care • Bed 1 • Blood Group B+"
-                                "senior" -> if (uiState.isTelugu) "రక్తపోటు స్థిరంగా ఉంది • రక్త గ్రూప్ B+" else "Vitals Stable • Blood Group B+"
-                                else -> "Grandmother • Blood Group B+"
-                            }
-                            val badgeText = when (currentRole) {
-                                "caregiver" -> "Active Patient 🩺"
-                                "senior" -> if (uiState.isTelugu) "సురక్షితం 😊" else "Safe & Well 😊"
-                                else -> "Checked-in 😊"
-                            }
                             Column {
                                 Text(
                                     text = cardTitle,
