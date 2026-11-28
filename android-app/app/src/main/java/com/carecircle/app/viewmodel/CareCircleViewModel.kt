@@ -85,7 +85,7 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
                 role = "senior",
                 profileImageUrl = null,
                 preferredLanguage = "te",
-                rawSeniorMode = true,
+                seniorModeEnabled = true,
                 bloodGroup = "B+"
             )
             isNurse -> UserDto(
@@ -96,7 +96,7 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
                 role = "caregiver",
                 profileImageUrl = null,
                 preferredLanguage = "en",
-                rawSeniorMode = false,
+                seniorModeEnabled = false,
                 bloodGroup = "A+"
             )
             else -> UserDto(
@@ -107,7 +107,7 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
                 role = "family_member",
                 profileImageUrl = null,
                 preferredLanguage = "en",
-                rawSeniorMode = false,
+                seniorModeEnabled = false,
                 bloodGroup = "O+"
             )
         }
@@ -147,7 +147,7 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
                 role = "family_member",
                 profileImageUrl = null,
                 preferredLanguage = "en",
-                rawSeniorMode = false,
+                seniorModeEnabled = false,
                 bloodGroup = "O+"
             )
             _uiState.value = _uiState.value.copy(
@@ -216,7 +216,7 @@ class CareCircleViewModel(application: Application) : AndroidViewModel(applicati
                     role = role,
                     profileImageUrl = null,
                     preferredLanguage = "en",
-                    rawSeniorMode = role == "senior",
+                    seniorModeEnabled = role == "senior",
                     bloodGroup = "A+"
                 )
                 _uiState.value = _uiState.value.copy(

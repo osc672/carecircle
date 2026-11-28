@@ -19,39 +19,9 @@ data class UserDto(
     @SerializedName("role") val role: String, // 'senior', 'family_member', 'caregiver', 'admin'
     @SerializedName("profile_image_url") val profileImageUrl: String?,
     @SerializedName("preferred_language") val preferredLanguage: String = "en",
-    @SerializedName("senior_mode_enabled") val rawSeniorMode: Any? = false,
+    @SerializedName("senior_mode_enabled") val seniorModeEnabled: Boolean = false,
     @SerializedName("blood_group") val bloodGroup: String?
-) {
-    val seniorModeEnabled: Boolean
-        get() = when (rawSeniorMode) {
-            is Boolean -> rawSeniorMode
-            is Number -> rawSeniorMode.toInt() == 1
-            is String -> rawSeniorMode == "1" || rawSeniorMode.equals("true", ignoreCase = true)
-            else -> false
-        }
-
-    constructor(
-        id: String,
-        fullName: String,
-        email: String,
-        phoneNumber: String,
-        role: String,
-        profileImageUrl: String?,
-        preferredLanguage: String = "en",
-        seniorModeEnabled: Boolean = false,
-        bloodGroup: String?
-    ) : this(
-        id = id,
-        fullName = fullName,
-        email = email,
-        phoneNumber = phoneNumber,
-        role = role,
-        profileImageUrl = profileImageUrl,
-        preferredLanguage = preferredLanguage,
-        rawSeniorMode = seniorModeEnabled,
-        bloodGroup = bloodGroup
-    )
-}
+)
 
 data class AuthResponseData(
     @SerializedName("user") val user: UserDto,
