@@ -23,6 +23,21 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Ensure Persistent Release Keystore
+        working-directory: ./android-app
+        run: |
+          if [ ! -f "keystore.jks" ]; then
+            echo "Generating persistent Java 17 release keystore..."
+            keytool -genkeypair -v -keystore keystore.jks -alias carecircle -keyalg RSA -keysize 2048 -validity 10000 -storepass carecircle123 -keypass carecircle123 -dname "CN=CareCircle, OU=CareCircle, O=CareCircle, L=Hyderabad, ST=Telangana, C=IN" -storetype JKS
+            git config --global user.name "github-actions[bot]"
+            git config --global user.email "github-actions[bot]@users.noreply.github.com"
+            git add keystore.jks
+            git commit -m "chore: persist signing keystore [skip ci]" || true
+            git push origin main || true
+          else
+            echo "Using existing persistent keystore.jks"
+          fi
+
       - name: Accept Android SDK Licenses
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
@@ -35,7 +50,13 @@ jobs:
         working-directory: ./android-app
         run: |
           set -o pipefail
-          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log || (echo "=== GRADLE FAILURE LOG ===" && cat build.log | grep -E "(e: |error:|FAILED|Exception)" | head -n 40 && exit 1)
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log || {
+            echo "### ❌ Build Failure Log" >> $GITHUB_STEP_SUMMARY
+            echo '```text' >> $GITHUB_STEP_SUMMARY
+            tail -n 60 build.log >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            exit 1
+          }
 
       - name: Prepare APK for Release
         working-directory: ./android-app
